@@ -1,0 +1,54 @@
+{
+ "_ghi_chu": "Kiểu phụ đề có tên. Cỡ chữ (co) và lề (le_duoi) tính cho khung dọc 1080x1920; khung ngang tự thu nhỏ. Font cần có dấu tiếng Việt; thiếu font thì hệ thống tự thay font khác.",
+ "nay-vang": {
+  "mo_ta": "Chữ trắng viền đen dày, chữ đang nói nảy lên màu vàng. Kiểu phổ biến nhất cho video nói chuyện, review.",
+  "kieu_chu": "nay", "font": "Be Vietnam Pro Black", "co": 84, "mau": "#FFFFFF", "mau_nhan": "#FFD400",
+  "vien": "#000000", "do_vien": 6, "bong": 2, "in_hoa": true, "vi_tri": "giua", "toi_da_doc": 18
+ },
+ "tung-chu-to": {
+  "mo_ta": "Mỗi lần một chữ thật to giữa màn hình, nảy mạnh. Hợp clip nhịp nhanh, hook, câu chốt.",
+  "kieu_chu": "tung-chu", "font": "Be Vietnam Pro Black", "co": 150, "mau": "#FFFFFF", "mau_nhan": "#FFFFFF",
+  "vien": "#000000", "do_vien": 9, "bong": 4, "in_hoa": true, "vi_tri": "giua"
+ },
+ "hop-mau": {
+  "mo_ta": "Chữ đang nói có ô màu phía sau (kiểu highlight bút dạ). Rõ trên nền rối.",
+  "kieu_chu": "hop-nen", "font": "Be Vietnam Pro ExtraBold", "co": 80, "mau": "#FFFFFF", "mau_nhan": "#7B2CFF",
+  "mau_chu_nen": "#FFFFFF", "vien": "#000000", "do_vien": 5, "bong": 0, "in_hoa": true, "vi_tri": "duoi", "toi_da_doc": 18
+ },
+ "karaoke-xanh": {
+  "mo_ta": "Cả câu hiện sẵn, màu xanh chạy dần theo lời như karaoke.",
+  "kieu_chu": "karaoke", "font": "Be Vietnam Pro ExtraBold", "co": 76, "mau": "#FFFFFF", "mau_nhan": "#22E1FF",
+  "vien": "#0A0A0A", "do_vien": 5, "bong": 0, "in_hoa": false, "vi_tri": "duoi", "vao": "nay"
+ },
+ "go-chu": {
+  "mo_ta": "Chữ hiện dần từng chữ như đang gõ, giữ nguyên chỗ. Hợp kể chuyện, tâm sự.",
+  "kieu_chu": "go-chu", "font": "Be Vietnam Pro Bold", "co": 72, "mau": "#FFFFFF", "mau_nhan": "#FFFFFF",
+  "vien": "#000000", "do_vien": 4, "bong": 2, "in_hoa": false, "vi_tri": "duoi"
+ },
+ "tu-khoa-do": {
+  "mo_ta": "Câu đứng yên, từ khoá và con số đỏ to hơn. Hợp video giáo dục, mẹo, số liệu.",
+  "kieu_chu": "nhan-tu-khoa", "font": "Be Vietnam Pro ExtraBold", "co": 76, "mau": "#FFFFFF", "mau_nhan": "#FF3B30",
+  "vien": "#000000", "do_vien": 5, "bong": 1, "in_hoa": false, "vi_tri": "duoi", "vao": "nay"
+ },
+ "toi-gian": {
+  "mo_ta": "Chữ trắng nhỏ, bóng mềm, chữ thường, nằm thấp. Hợp vlog, phim ngắn, nội dung sang.",
+  "kieu_chu": "thuong", "font": "Be Vietnam Pro SemiBold", "co": 58, "mau": "#FFFFFF", "mau_nhan": "#FFFFFF",
+  "vien": "#000000", "do_vien": 0, "bong": 3, "mo_vien": 3, "in_hoa": false, "vi_tri": "duoi", "vao": "mo", "toi_da_doc": 26
+ },
+ "game-neon": {
+  "mo_ta": "Chữ trắng viền phát sáng màu neon, chữ đang nói đổi màu neon. Hợp gameplay, esports.",
+  "kieu_chu": "nay", "font": "Be Vietnam Pro Black", "co": 84, "mau": "#FFFFFF", "mau_nhan": "#39FF14",
+  "vien": "#00E5FF", "do_vien": 4, "bong": 0, "mo_vien": 6, "in_hoa": true, "vi_tri": "giua", "toi_da_doc": 18
+ },
+ "tin-tuc": {
+  "mo_ta": "Chữ trắng trên dải nền đen mờ, kiểu bản tin. Đọc rõ trên mọi nền.",
+  "kieu_chu": "thuong", "font": "Be Vietnam Pro SemiBold", "co": 60, "mau": "#FFFFFF", "mau_nhan": "#FFD400",
+  "vien": "#000000", "nen": "#000000", "do_trong_nen": 70, "do_vien": 14, "bong": 0, "in_hoa": false, "vi_tri": "duoi", "toi_da_doc": 26
+ },
+ "doi-mau": {
+  "mo_ta": "Chữ đang nói đổi lần lượt vàng, xanh, hồng và nảy. Vui, hợp giải trí, trend.",
+  "kieu_chu": "doi-mau", "font": "Be Vietnam Pro Black", "co": 84, "mau": "#FFFFFF", "mau_nhan": "#FFD400",
+  "mau_doi": ["#FFD400", "#22E1FF", "#FF4FD8", "#39FF14"], "vien": "#000000", "do_vien": 6, "bong": 2,
+  "in_hoa": true, "vi_tri": "giua", "toi_da_doc": 18
+ }
+}

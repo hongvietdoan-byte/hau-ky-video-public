@@ -1,0 +1,28 @@
+BỘ SKILL DỰNG VIDEO HAU-KY-VIDEO: CÁCH CÀI
+
+1. Giải nén file zip ra một thư mục bất kỳ (ví dụ trong Tải về / Downloads).
+
+2. Mở thư mục đó bằng Claude Code:
+   - Ứng dụng Claude trên máy tính: chọn mục Code, chọn mở thư mục, trỏ tới thư mục vừa giải nén.
+   - Hoặc trong Terminal / PowerShell: vào thư mục đó rồi gõ  claude
+
+3. Gõ:  cài đặt
+   Claude sẽ tự kiểm tra máy, nói còn thiếu gì, hỏi bạn MỘT câu rồi tự cài hết một lần
+   (bộ skill, ffmpeg, Python, các gói, máy dựng nâng cao; khoảng 500 MB, 10 đến 20 phút).
+   Khi máy hiện hộp hỏi có cho chạy lệnh không, bấm đồng ý.
+
+4. Cài xong: thoát Claude Code rồi mở lại. Từ đó mở Claude Code ở bất kỳ thư mục dự án nào
+   và nói việc cần làm, ví dụ:
+   "Làm video dọc 30 giây kiểu top list từ kịch bản trong file kich_ban.txt"
+
+Có thể bạn phải tự làm:
+- Máy Mac chưa có Homebrew: Claude đưa một lệnh để bạn dán vào ứng dụng Terminal và nhập mật khẩu máy.
+- Windows hỏi đồng ý điều khoản khi cài: Claude đưa lệnh để bạn tự chạy trong PowerShell và tự đồng ý.
+
+CẬP NHẬT BẢN MỚI (chỉ cài một lần, về sau cập nhật):
+- Cách 1, tự cập nhật: mở Claude Code và nói "cập nhật bộ skill". Claude kiểm tra có bản mới không,
+  báo cho bạn và chỉ cập nhật khi bạn đồng ý. (Cần máy đã đăng nhập GitHub có quyền vào kho riêng.)
+- Cách 2, có file zip bản mới: giải nén, mở thư mục đó bằng Claude Code, gõ  cài đặt
+  (cài đè lên bản cũ, không cần gỡ). Hoặc nói "cập nhật từ file zip này" và chỉ đường dẫn file.
+
+Cài xong có thể xoá thư mục giải nén này (bộ skill đã được chép sang thư mục .hau-ky-video trong thư mục người dùng).

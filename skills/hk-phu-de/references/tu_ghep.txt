@@ -1,0 +1,219 @@
+# Từ ghép không nên tách xuống dòng. Mỗi dòng một từ, viết thường. Thêm từ riêng của dự án bằng --tu-ghep "Thế Giới Mở,Mùa Giải Mới".
+# Đời thường
+bây giờ
+hôm nay
+hôm qua
+ngày mai
+buổi sáng
+buổi tối
+thời gian
+cuộc sống
+con người
+mọi người
+gia đình
+bạn bè
+anh em
+chị em
+bố mẹ
+cha mẹ
+vợ chồng
+người yêu
+học sinh
+sinh viên
+giáo viên
+công việc
+công ty
+nhân viên
+khách hàng
+sản phẩm
+dịch vụ
+chất lượng
+giá tiền
+giá cả
+miễn phí
+giảm giá
+khuyến mãi
+đặt hàng
+mua sắm
+thanh toán
+điện thoại
+máy tính
+mạng xã hội
+video
+nội dung
+kênh
+theo dõi
+đăng ký
+bình luận
+chia sẻ
+yêu thích
+thực sự
+thật sự
+chắc chắn
+có thể
+không thể
+bởi vì
+cho nên
+vì vậy
+tuy nhiên
+nhưng mà
+thế nhưng
+ví dụ
+đặc biệt
+quan trọng
+cần thiết
+đơn giản
+dễ dàng
+khó khăn
+nhanh chóng
+từ từ
+bất ngờ
+ngạc nhiên
+tuyệt vời
+hoàn hảo
+xuất sắc
+kinh nghiệm
+kiến thức
+kỹ năng
+bí quyết
+bí mật
+mẹo vặt
+hướng dẫn
+giới thiệu
+trải nghiệm
+đánh giá
+so sánh
+lựa chọn
+quyết định
+kế hoạch
+mục tiêu
+kết quả
+thành công
+thất bại
+cơ hội
+vấn đề
+câu hỏi
+trả lời
+giải thích
+hiểu biết
+cảm xúc
+cảm giác
+hạnh phúc
+vui vẻ
+buồn bã
+lo lắng
+sợ hãi
+tức giận
+yêu thương
+ăn uống
+món ăn
+nhà hàng
+quán ăn
+đồ uống
+cà phê
+du lịch
+khách sạn
+máy bay
+xe máy
+ô tô
+thành phố
+Việt Nam
+Hà Nội
+Sài Gòn
+thế giới
+quốc tế
+# Game và esports
+trò chơi
+trận đấu
+giải đấu
+vô địch
+nhà vô địch
+chung kết
+bán kết
+tứ kết
+vòng bảng
+đội tuyển
+tuyển thủ
+huấn luyện viên
+khán giả
+bình luận viên
+người chơi
+nhân vật
+tướng
+trang bị
+kỹ năng
+chiêu cuối
+sát thương
+hồi máu
+bảng xếp hạng
+leo rank
+xếp hạng
+thách đấu
+cao thủ
+tinh anh
+kim cương
+bạch kim
+hạ gục
+liên tiếp
+pha xử lý
+xử lý
+lội ngược dòng
+ngược dòng
+chiến thắng
+thất bại
+hoà
+phòng thủ
+tấn công
+giao tranh
+đi rừng
+đường giữa
+đường trên
+đường dưới
+hỗ trợ
+xạ thủ
+pháp sư
+đấu sĩ
+sát thủ
+đỡ đòn
+mục tiêu lớn
+rồng
+bùa lợi
+cập nhật
+phiên bản
+sự kiện
+nạp thẻ
+vật phẩm
+trang phục
+skin
+quà tặng
+mã quà
+phần thưởng
+giải thưởng
+tiền thưởng
+thần tốc
+leo rank
+cực kỳ
+đăng ký kênh
+bỏ lỡ
+bình thường
+ngay lập tức
+hoàn toàn
+luôn luôn
+thường xuyên
+đầu tiên
+cuối cùng
+tiếp theo
+quan trọng nhất
+nhiệm vụ
+bản đồ
+chế độ
+sinh tồn
+bắn súng
+nhập vai
+chiến thuật
+đồng đội
+đối thủ
+một chọi một
+hai chọi hai
+năm chọi năm
+top một

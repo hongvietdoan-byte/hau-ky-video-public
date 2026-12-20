@@ -1,0 +1,79 @@
+{
+  "_ghi_chu": "Mẫu brand.json đặt ở gốc thư mục dự án. Các skill đọc mục của mình nếu có (phu_de, hieu_ung_chu, am_thanh, mau_anh, xuat); xoá mục không dùng. Giá trị chỉ là ví dụ. Font trong phu_de/hieu_ung_chu ghi theo TÊN font; file .ttf/.otf để trong thu_muc_font.",
+  "ten": "Ten thuong hieu / su kien",
+  "mau": {
+    "chinh": "#FFB800",
+    "phu": "#0A0F1E",
+    "nhan": "#FF3B3B",
+    "chu": "#FFFFFF",
+    "cam": [
+      "#00FF00"
+    ]
+  },
+  "font": {
+    "tieu_de": "Duong/den/font_tieu_de.ttf",
+    "noi_dung": "Duong/den/font_noi_dung.ttf",
+    "so": "Duong/den/font_so.ttf"
+  },
+  "chu": {
+    "co_toi_thieu_px_1080": 40,
+    "vien_px": 4,
+    "in_hoa_tieu_de": true
+  },
+  "logo": {
+    "file": "Duong/den/logo.png",
+    "nho_nhat_px": 120,
+    "vien_khi_nho_px": 5,
+    "vi_tri": "tren-phai",
+    "le_px": 48
+  },
+  "mau_anh": {
+    "lut": "Duong/den/tong_chinh.cube",
+    "manh_lut": 0.8,
+    "hat": 6,
+    "den_toi_thieu_255": 0
+  },
+  "am_thanh": {
+    "lufs": -14,
+    "true_peak": -1.0,
+    "thu_vien_sfx": "Duong/den/sfx"
+  },
+  "phu_de": {
+    "font": "Ten Font Noi Dung",
+    "co": 64,
+    "mau": "#FFFFFF",
+    "mau_nhan": "#FFB800",
+    "vien": "#000000",
+    "do_vien": 4,
+    "le_duoi": 70
+  },
+  "xuat": {
+    "preset": [
+      "youtube-1080",
+      "tiktok-9x16",
+      "xem-nhanh-30mb"
+    ],
+    "preset_rieng": {
+      "led-su-kien": {
+        "w": 3840,
+        "h": 1080,
+        "fps": 50,
+        "vcodec": "h264",
+        "kbps": 40000,
+        "akbps": 320
+      }
+    }
+  },
+  "thu_muc_font": "Duong/den/thu_muc_font",
+  "hieu_ung_chu": {
+    "font": "Ten Font Tieu De",
+    "co": 120,
+    "mau": "#FFFFFF",
+    "mau_nhan": "#FFB800",
+    "vien": "#000000",
+    "do_vien": 6,
+    "nen_lt": "#0A0F1E",
+    "in_hoa": true,
+    "thu_muc_font": "Duong/den/thu_muc_font"
+  }
+}

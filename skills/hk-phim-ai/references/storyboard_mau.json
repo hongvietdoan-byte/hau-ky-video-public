@@ -1,0 +1,34 @@
+{
+  "du_an": "TEN_DU_AN",
+  "phong_cach_chung": {
+    "anh_sang": "hoang hon, nguon sang chinh ben trai, am 3200K, vien sang lanh phia sau",
+    "mau": "tong cam-xanh mong, do bao hoa vua, hat phim nhe",
+    "khung_hinh": "16:9, 1920x1080, 24fps"
+  },
+  "character_bible": [
+    {
+      "ma": "NV1",
+      "ten_goi": "Nhan vat A",
+      "mo_ta_chuan": "co gai 20 tuoi, toc den dai buoc duoi ngua cao, mat nau, ao khoac bomber den vien cam, gang tay ngon cut, day deo cheo",
+      "anh_tham_chieu": ["ref/nv1_truoc.png", "ref/nv1_nghieng.png"],
+      "khong_duoc": ["doi mau toc", "them hinh xam"]
+    }
+  ],
+  "canh": [
+    {
+      "id": "S01",
+      "thoi_luong": 4.0,
+      "shot": "medium close-up",
+      "lens": "50mm",
+      "goc_may": "ngang tam mat, hoi thap",
+      "nhan_vat": ["NV1"],
+      "hanh_dong": "NV1 dung day sau khi nga, nhin ve phia camera",
+      "keyframe": "tu the chuan bi dung day (chua o dinh dong tac)",
+      "thoai": "",
+      "mood": "quyet tam",
+      "prompt": "<mo_ta_chuan NV1> + <anh_sang chung> + hanh dong + goc may + lens",
+      "rui_ro_ip": "khong ten game, khong logo, khong HUD, khong chu doc duoc",
+      "trang_thai": "storyboard"
+    }
+  ]
+}

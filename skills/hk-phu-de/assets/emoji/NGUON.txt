@@ -1,0 +1,2 @@
+Ảnh emoji trong thư mục này lấy từ Twemoji (https://github.com/jdecked/twemoji),
+bản quyền Twitter, Inc và các cộng tác viên, giấy phép CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/).

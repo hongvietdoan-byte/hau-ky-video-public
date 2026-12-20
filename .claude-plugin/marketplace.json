@@ -1,0 +1,13 @@
+{
+  "name": "hau-ky-video-tools",
+  "owner": {
+    "name": "hau-ky-video"
+  },
+  "plugins": [
+    {
+      "name": "hau-ky-video",
+      "source": "./",
+      "description": "22 skill dựng và hậu kỳ video độc lập, không cần phần mềm dựng: môi trường (cài một lần, tự cập nhật), quy trình & góp ý, kịch bản sang storyboard, hình và video b-roll có giấy phép, motion từ JSON (chủ đề thiết kế, khối số liệu, 24 chuyển cảnh, hiệu ứng khung hình, 11 mẫu, 41 font Việt hoá, máy dựng web tuỳ chọn), soát motion chấm điểm thiết kế, báo cáo số liệu từ Excel/CSV/Google Sheet, thiết kế UI/UX, lọc source, cắt ghép, dựng theo clip mẫu, cắt clip ngắn, đổi khung dọc, phụ đề trend, làm gọn lời nói, chữ, âm thanh, màu, VFX, xuất nền tảng, QC, phim AI."
+    }
+  ]
+}

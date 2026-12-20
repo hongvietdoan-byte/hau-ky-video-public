@@ -1,0 +1,444 @@
+{
+ "_nguon": "Màu từ Radix Colors (MIT, github.com/radix-ui/colors) và bảng phân loại Observable10, Tableau10 của d3-scale-chromatic (ISC). Font: SIL OFL, kèm trong assets/fonts.",
+ "bang_phan_loai": {
+  "observable10": [
+   "#4269d0",
+   "#efb118",
+   "#ff725c",
+   "#6cc5b0",
+   "#3ca951",
+   "#ff8ab7",
+   "#a463f2",
+   "#97bbf5",
+   "#9c6b4e",
+   "#9498a0"
+  ],
+  "tableau10": [
+   "#4e79a7",
+   "#f28e2c",
+   "#e15759",
+   "#76b7b2",
+   "#59a14f",
+   "#edc949",
+   "#af7aa1",
+   "#ff9da7",
+   "#9c755f",
+   "#bab0ab"
+  ],
+  "okabe-ito": [
+   "#e69f00",
+   "#56b4e9",
+   "#009e73",
+   "#f0e442",
+   "#0072b2",
+   "#d55e00",
+   "#cc79a7",
+   "#000000"
+  ]
+ },
+ "chu_de": {
+  "toi-hien-dai": {
+   "mo_ta": "Nền tối xanh than, nhấn tím xanh, chữ Plus Jakarta Sans: mặc định, hợp mọi việc",
+   "nen": [
+    {
+     "toa_sang": [
+      "#202248",
+      "#0d0e1a"
+     ],
+     "tam": [
+      0.5,
+      0.25
+     ]
+    },
+    {
+     "toa_sang": [
+      "#1b2a3f",
+      "#0b1018"
+     ],
+     "tam": [
+      0.3,
+      0.2
+     ]
+    }
+   ],
+   "mau": {
+    "chu": "#edeef0",
+    "chu_phu": "#b0b4ba",
+    "nhan": "#8b8dff",
+    "nhan_2": "#3dd6c6",
+    "tang": "#3dd68c",
+    "giam": "#ff6369",
+    "the": "#1a1b2ecc",
+    "vien_the": "#ffffff1f",
+    "luoi": "#ffffff1a"
+   },
+   "bieu_do": [
+    "#8b8dff",
+    "#3dd6c6",
+    "#ffc53d",
+    "#ff8ab7",
+    "#70b8ff",
+    "#a463f2",
+    "#ff977d",
+    "#53b365"
+   ],
+   "font": {
+    "tieu_de": "PlusJakartaSans:800",
+    "noi_dung": "PlusJakartaSans:500",
+    "so": "PlusJakartaSans:800",
+    "nhan": "PlusJakartaSans:700"
+   },
+   "bo_goc": 28,
+   "kinh": 22,
+   "bong_chu": {
+    "mo": 0.35,
+    "nhoe_ti_le": 0.12,
+    "lech_ti_le": 0.04
+   }
+  },
+  "sang-toi-gian": {
+   "mo_ta": "Nền sáng màu cát, chữ đen, nhấn xanh dương, Inter Tight: báo cáo, doanh nghiệp, sạch sẽ",
+   "nen": [
+    {
+     "chuyen_mau": [
+      "#fdfdfc",
+      "#f1f0ef"
+     ],
+     "goc": 170
+    },
+    {
+     "chuyen_mau": [
+      "#f9f9fb",
+      "#e8e8ec"
+     ],
+     "goc": 160
+    }
+   ],
+   "mau": {
+    "chu": "#1c2024",
+    "chu_phu": "#60646c",
+    "nhan": "#0090ff",
+    "nhan_2": "#e54d2e",
+    "tang": "#2a7e3b",
+    "giam": "#d13415",
+    "the": "#ffffffe6",
+    "vien_the": "#00000014",
+    "luoi": "#0000001a"
+   },
+   "bieu_do": [
+    "#0090ff",
+    "#e54d2e",
+    "#ffc53d",
+    "#12a594",
+    "#6e56cf",
+    "#d6409f",
+    "#8d8d86",
+    "#46a758"
+   ],
+   "font": {
+    "tieu_de": "InterTight:800",
+    "noi_dung": "InterTight:500",
+    "so": "InterTight:800",
+    "nhan": "InterTight:600"
+   },
+   "bo_goc": 24,
+   "kinh": 0,
+   "bong_chu": false
+  },
+  "neon-dem": {
+   "mo_ta": "Tím đen, nhấn hồng và xanh lơ phát sáng, Unbounded: game, sự kiện, đêm nhạc",
+   "nen": [
+    {
+     "toa_sang": [
+      "#33255b",
+      "#0b0714"
+     ],
+     "tam": [
+      0.5,
+      0.3
+     ]
+    },
+    {
+     "toa_sang": [
+      "#4b143d",
+      "#0b0714"
+     ],
+     "tam": [
+      0.6,
+      0.25
+     ]
+    }
+   ],
+   "mau": {
+    "chu": "#fdf4ff",
+    "chu_phu": "#e2ddfe",
+    "nhan": "#ff8dcc",
+    "nhan_2": "#4ccce6",
+    "tang": "#1fd8a4",
+    "giam": "#ff6369",
+    "the": "#1b1525cc",
+    "vien_the": "#ff8dcc40",
+    "luoi": "#ffffff1a"
+   },
+   "bieu_do": [
+    "#ff8dcc",
+    "#4ccce6",
+    "#ffca16",
+    "#baa7ff",
+    "#1fd8a4",
+    "#ff977d",
+    "#70b8ff",
+    "#e796f3"
+   ],
+   "font": {
+    "tieu_de": "Unbounded:800",
+    "noi_dung": "Onest:500",
+    "so": "Unbounded:800",
+    "nhan": "Onest:700"
+   },
+   "bo_goc": 26,
+   "kinh": 20,
+   "phat_sang": {
+    "mau": "#ff8dcc",
+    "mo": 0.55,
+    "do_lan": 18
+   },
+   "bong_chu": {
+    "mo": 0.4,
+    "nhoe_ti_le": 0.14,
+    "lech_ti_le": 0.03
+   }
+  },
+  "doanh-nghiep": {
+   "mo_ta": "Xanh than nghiêm túc, nhấn xanh dương, Archivo: báo cáo quý, thông báo công ty",
+   "nen": [
+    {
+     "chuyen_mau": [
+      "#0d2847",
+      "#0d1520"
+     ],
+     "goc": 160
+    },
+    {
+     "chuyen_mau": [
+      "#111927",
+      "#0d1520"
+     ],
+     "goc": 200
+    }
+   ],
+   "mau": {
+    "chu": "#edeef0",
+    "chu_phu": "#9ab4cf",
+    "nhan": "#3b9eff",
+    "nhan_2": "#ffc53d",
+    "tang": "#3dd68c",
+    "giam": "#ff6369",
+    "the": "#111927d9",
+    "vien_the": "#70b8ff33",
+    "luoi": "#ffffff14"
+   },
+   "bieu_do": [
+    "#4e79a7",
+    "#f28e2c",
+    "#e15759",
+    "#76b7b2",
+    "#59a14f",
+    "#edc949",
+    "#af7aa1",
+    "#ff9da7"
+   ],
+   "font": {
+    "tieu_de": "Archivo:800",
+    "noi_dung": "Archivo:500",
+    "so": "Archivo:800",
+    "nhan": "Archivo:600"
+   },
+   "bo_goc": 16,
+   "kinh": 18,
+   "bong_chu": {
+    "mo": 0.3,
+    "nhoe_ti_le": 0.1,
+    "lech_ti_le": 0.03
+   }
+  },
+  "am-ap": {
+   "mo_ta": "Nâu cát ấm, nhấn hổ phách, tiêu đề có chân Fraunces: kể chuyện, phong cách sống, ẩm thực",
+   "nen": [
+    {
+     "toa_sang": [
+      "#3b2a1a",
+      "#111110"
+     ],
+     "tam": [
+      0.5,
+      0.3
+     ]
+    },
+    {
+     "toa_sang": [
+      "#2a2a28",
+      "#111110"
+     ],
+     "tam": [
+      0.4,
+      0.3
+     ]
+    }
+   ],
+   "mau": {
+    "chu": "#eeeeec",
+    "chu_phu": "#b5b3ad",
+    "nhan": "#ffc53d",
+    "nhan_2": "#ff977d",
+    "tang": "#71d083",
+    "giam": "#ff977d",
+    "the": "#191918d9",
+    "vien_the": "#ffc53d33",
+    "luoi": "#ffffff14"
+   },
+   "bieu_do": [
+    "#ffc53d",
+    "#ff977d",
+    "#71d083",
+    "#70b8ff",
+    "#e796f3",
+    "#0bd8b6",
+    "#b5b3ad",
+    "#ffa057"
+   ],
+   "font": {
+    "tieu_de": "Fraunces:800",
+    "noi_dung": "Onest:500",
+    "so": "Fraunces:800",
+    "nhan": "Onest:700"
+   },
+   "bo_goc": 22,
+   "kinh": 18,
+   "bong_chu": {
+    "mo": 0.35,
+    "nhoe_ti_le": 0.12,
+    "lech_ti_le": 0.04
+   }
+  },
+  "tuoi-tre": {
+   "mo_ta": "Chuyển màu tươi, chữ trắng đậm Bricolage Grotesque, nhấn vàng chanh: mạng xã hội, giải trí, quảng cáo",
+   "nen": [
+    {
+     "chuyen_mau": [
+      "#ff5e8a",
+      "#7b5cff"
+     ],
+     "goc": 140
+    },
+    {
+     "chuyen_mau": [
+      "#ff9a3c",
+      "#ff3d7f"
+     ],
+     "goc": 150
+    },
+    {
+     "chuyen_mau": [
+      "#2bc0e4",
+      "#5b5bd6"
+     ],
+     "goc": 130
+    }
+   ],
+   "mau": {
+    "chu": "#ffffff",
+    "chu_phu": "#ffffffcc",
+    "nhan": "#d4ff70",
+    "nhan_2": "#ffe066",
+    "tang": "#d4ff70",
+    "giam": "#ffd1dc",
+    "the": "#ffffff2e",
+    "vien_the": "#ffffff59",
+    "luoi": "#ffffff26"
+   },
+   "bieu_do": [
+    "#ffffff",
+    "#d4ff70",
+    "#ffe066",
+    "#7ee8fa",
+    "#ffd1dc",
+    "#c9b8ff",
+    "#ffb27a",
+    "#a7f3d0"
+   ],
+   "font": {
+    "tieu_de": "BricolageGrotesque:800",
+    "noi_dung": "BricolageGrotesque:500",
+    "so": "BricolageGrotesque:800",
+    "nhan": "BricolageGrotesque:700"
+   },
+   "bo_goc": 30,
+   "kinh": 24,
+   "bong_chu": {
+    "mo": 0.25,
+    "nhoe_ti_le": 0.1,
+    "lech_ti_le": 0.03
+   }
+  },
+  "cong-nghe": {
+   "mo_ta": "Đen tuyền, nhấn xanh chanh và xanh lơ, Space Grotesk: công nghệ, esports, ra mắt sản phẩm",
+   "nen": [
+    {
+     "toa_sang": [
+      "#151a10",
+      "#050505"
+     ],
+     "tam": [
+      0.5,
+      0.2
+     ]
+    },
+    {
+     "toa_sang": [
+      "#0b161a",
+      "#050505"
+     ],
+     "tam": [
+      0.5,
+      0.2
+     ]
+    }
+   ],
+   "mau": {
+    "chu": "#f2f2f2",
+    "chu_phu": "#a3a3a3",
+    "nhan": "#bdee63",
+    "nhan_2": "#4ccce6",
+    "tang": "#bdee63",
+    "giam": "#ff6369",
+    "the": "#111111d9",
+    "vien_the": "#bdee6340",
+    "luoi": "#ffffff14"
+   },
+   "bieu_do": [
+    "#bdee63",
+    "#4ccce6",
+    "#ffffff",
+    "#ffc53d",
+    "#ff8dcc",
+    "#baa7ff",
+    "#1fd8a4",
+    "#ff977d"
+   ],
+   "font": {
+    "tieu_de": "Tektur:800",
+    "noi_dung": "SpaceGrotesk:500",
+    "so": "Tektur:800",
+    "nhan": "SpaceGrotesk:600"
+   },
+   "bo_goc": 14,
+   "kinh": 16,
+   "bong_chu": {
+    "mo": 0.3,
+    "nhoe_ti_le": 0.1,
+    "lech_ti_le": 0.03
+   }
+  }
+ }
+}
