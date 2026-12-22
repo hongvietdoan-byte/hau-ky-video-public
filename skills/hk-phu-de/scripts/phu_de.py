@@ -23,6 +23,8 @@ import shutil
 import subprocess
 import sys
 import urllib.request
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hk-chung"))
+import hk_chung as C  # noqa: E402  (thư viện dùng chung: skills/hk-chung)
 
 THU_MUC = os.path.dirname(os.path.abspath(__file__))
 THAM_KHAO = os.path.normpath(os.path.join(THU_MUC, "..", "references"))
@@ -404,13 +406,7 @@ def kich_thuoc(f):
         return None
 
 
-def co_tieng(f):
-    try:
-        o = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries",
-                                     "stream=index", "-of", "csv=p=0", f], text=True).strip()
-        return bool(o)
-    except Exception:
-        return False
+co_tieng = C.co_tieng
 
 
 def thoat_loc(p):
@@ -422,8 +418,8 @@ def burn(video, ass, ra, thu_muc_font=None, sau_nguoi=None, emoji=True, tai_emoj
         sys.exit("Không thấy ffmpeg (Windows: winget install -e --id Gyan.FFmpeg | macOS: brew install ffmpeg).")
     W, H = kich_thuoc(video) or (1080, 1920)
     loc = f"subtitles='{thoat_loc(ass)}'"
-    if not thu_muc_font:  # mặc định dùng bộ font Việt hoá đi kèm (skill hk-motion) nếu có
-        kem = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hk-motion", "assets", "fonts")
+    if not thu_muc_font:  # mặc định dùng bộ font Việt hoá đi kèm (skills/hk-chung) nếu có
+        kem = C.THU_MUC_FONT
         if os.path.isdir(kem):
             thu_muc_font = kem
     if thu_muc_font:
@@ -528,9 +524,9 @@ def main():
     if a.lenh == "chep":
         tu = chep(a.vao, a.lang, a.model)
         goc_chu = goc + "_chu.json"
-        with open(goc_chu, "w", encoding="utf-8") as fh:
-            json.dump(tu, fh, ensure_ascii=False, indent=0)
-        print("Đã lưu chữ:", goc_chu, f"({len(tu)} chữ) — sửa chính tả ở đây rồi chạy: phu_de.py dung", goc_chu)
+        C.ghi_chu_tung_tu(goc_chu, tu)
+        print("Đã lưu chữ:", goc_chu, f"({len(tu)} chữ). Xem và sửa theo câu: loi_chep.py van/sua", goc_chu,
+              "(đừng mở cả file); rồi phu_de.py dung", goc_chu)
         video = a.vao
     else:
         with open(a.vao, encoding="utf-8") as fh:

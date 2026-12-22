@@ -16,6 +16,8 @@ Ra: báo cáo .json + .txt (có mốc thời gian) và tờ duyệt _soat.jpg (k
 Mã thoát: 0 = đạt, 1 = có lỗi nặng, 2 = chỉ có lưu ý.
 """
 import argparse, json, math, os, re, subprocess, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hk-chung"))
+import hk_chung as C  # noqa: E402  (thư viện dùng chung: skills/hk-chung)
 
 try:
     import numpy as np
@@ -38,15 +40,9 @@ def tc(t):
 
 
 def probe(v):
-    o = json.loads(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries",
-                                            "stream=codec_type,width,height,r_frame_rate,avg_frame_rate,nb_frames:format=duration",
-                                            "-of", "json", v]))
-    vs = next(s for s in o["streams"] if s["codec_type"] == "video")
-    num, den = vs["r_frame_rate"].split("/")
-    anum, aden = vs.get("avg_frame_rate", "0/1").split("/")
-    return {"rong": vs["width"], "cao": vs["height"], "fps": float(num) / float(den),
-            "fps_tb": float(anum) / float(aden) if float(aden) else 0, "dai": float(o["format"]["duration"]),
-            "co_tieng": any(s["codec_type"] == "audio" for s in o["streams"])}
+    i = C.thong_tin(v)
+    return {"rong": i["rong"], "cao": i["cao"], "fps": i["fps"], "fps_tb": i["fps_tb"],
+            "dai": i["dai"], "co_tieng": i["co_tieng"]}
 
 
 def doc_khung_nho(v, w=160):
@@ -417,8 +413,8 @@ def lay_khung(v, t, rong=None):
 
 
 def _font(co):
-    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hk-motion", "assets", "fonts", "BeVietnamPro-Bold.ttf")
-    if os.path.isfile(p):
+    p = C.file_font()
+    if p:
         return ImageFont.truetype(p, co)
     try:
         return ImageFont.load_default(co)
@@ -455,6 +451,7 @@ def to_duyet(v, moc, loi, nen_tang, info, ra):
             dd.rectangle([x - 3, y + 27, x + o + 2, y + 30 + oh + 2], outline=(255, 59, 48), width=3)
         d.text((x, y + 4), "%s %s" % (tc(t), nhan), font=f, fill=(255, 80, 70) if co_loi else (255, 214, 10))
     tam.save(ra, quality=88)
+    C.ban_nho(ra)  # bản ~800 px cho Claude tự soát
 
 
 def main():
@@ -556,9 +553,18 @@ def main():
     for l in loi:
         dong.append("  %s [%s] %s" % (tc(l["t"]), "NẶNG" if l["muc"] == "nang" else "lưu ý", l["mo_ta"]))
     dong.append("Tờ duyệt: %s" % anh)
-    with open(os.path.splitext(ra)[0] + ".txt", "w", encoding="utf-8") as f:
+    txt = os.path.splitext(ra)[0] + ".txt"
+    with open(txt, "w", encoding="utf-8") as f:
         f.write("\n".join(dong) + "\n")
-    print("\n".join(dong))
+    # in gọn cho Claude: mọi lỗi nặng (tối đa 15) và 8 lưu ý đầu; đủ cả trong file .txt
+    in_ra = [d for d in dong if not d.startswith("  ")]
+    nang_d = [d for d in dong if "[NẶNG]" in d]
+    luu_d = [d for d in dong if "[lưu ý]" in d]
+    in_ra[-1:-1] = nang_d[:15] + luu_d[:8]
+    con = len(nang_d[15:]) + len(luu_d[8:])
+    if con:
+        in_ra.insert(-1, "  ... còn %d dòng: xem %s" % (con, txt))
+    print("\n".join(in_ra))
     if a.ban_xem:
         bx = goc + "_xem540.mp4"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", a.video, "-vf", "scale=-2:540" if info["rong"] > info["cao"] else "scale=540:-2",

@@ -1,19 +1,19 @@
 ---
 name: hk-doi-khung-doc
-description: Đổi video ngang 16:9 sang dọc 9:16 (hoặc 1:1, 4:5) có khung bám đối tượng — bám mặt người nói (giữ cả hai người khi ngồi gần), bám vùng chuyển động, bám con trỏ chuột/vật nhỏ có zoom, chia đôi gameplay + facecam cho clip stream, nền mờ giữ trọn khung, hoặc cắt cố định. Camera ảo lia mượt, không giật, đặt lại ở mỗi lần đổi cảnh. Dùng khi người dùng nói đổi khung dọc, reframe, auto reframe, crop 9:16 bám người, làm TikTok/Shorts/Reels từ video ngang, layout facecam trên gameplay dưới, zoom theo chuột trong video hướng dẫn.
+description: Đổi video ngang sang dọc 9:16 (hoặc 1:1, 4:5) với khung bám mặt, chuyển động, con trỏ; chia gameplay và facecam; nền mờ. Dùng khi nói đổi khung dọc, reframe, crop 9:16 bám người, làm TikTok Shorts từ video ngang, layout facecam.
 ---
 
 # Đổi khung dọc có bám đối tượng
 
 ## Chuẩn bị
 
-Cần ffmpeg/ffprobe, Python 3.9+, numpy. Bám mặt cần thêm `opencv-python-headless` (4.5.4 trở lên); mô hình dò mặt YuNet đã có sẵn trong `models/` (giấy phép MIT), không phải tải gì. Thiếu thì **hỏi người dùng** rồi cài: Windows `winget install -e --id Gyan.FFmpeg` + `py -m pip install --user numpy opencv-python-headless`; macOS `brew install ffmpeg` + `python3 -m pip install numpy opencv-python-headless`; Ubuntu `sudo apt install ffmpeg python3-numpy` + `python3 -m pip install --user opencv-python-headless`. Không có opencv thì chế độ bám mặt tự chuyển sang bám chuyển động. Windows: `py -X utf8 scripts\doi_khung.py ...`.
+Cần ffmpeg và Python 3.9+ (kiểm, cài bằng skill hk-moi-truong; chỉ cài khi người dùng đồng ý). Đường dẫn `scripts/...` tính từ thư mục skill này; Windows chạy `py -X utf8 scripts\...`. Gói riêng của skill này và lệnh cài: `references/chuan-bi.md`.
 
 ## Chọn chế độ
 
 | Nội dung | Chế độ | Ghi chú |
 |---|---|---|
-| Phỏng vấn, podcast, vlog, KOL nói trước máy | `mat` | 2 người ngồi gần thì giữ cả hai, xa thì theo mặt lớn hơn |
+| Phỏng vấn, podcast, vlog, creator nói trước máy | `mat` | 2 người ngồi gần thì giữ cả hai, xa thì theo mặt lớn hơn |
 | Thể thao, hành động, cảnh có một vật chính di chuyển | `chuyen-dong` | Vật quá nhỏ thì dùng `con-tro` |
 | Quay màn hình, hướng dẫn phần mềm, game góc nhìn từ trên | `con-tro --zoom 1.5` | Zoom 1.4–2 cho chữ đọc được |
 | Clip stream có facecam | `chia --vung-cam ...` | Facecam trên (mặc định) hoặc dưới |
@@ -43,8 +43,7 @@ Cần ffmpeg/ffprobe, Python 3.9+, numpy. Bám mặt cần thêm `opencv-python-
    - Facecam bị lọt vào phần gameplay: đặt `--vung-game` chừa ô facecam ra.
    - Gameplay bị cắt mất HUD hai bên: `--kieu-game vua`.
 
-## Ghi chú
+## Đọc thêm khi cần
 
-- Chọn mặt theo khung hình, không theo giọng: hai người nói luân phiên mà ngồi xa nhau thì khung đi theo người có mặt to, rõ hơn. Cần đổi người theo lời thì tách đoạn theo lời thoại rồi dùng `co-dinh` cho từng đoạn.
-- Kết hợp: cắt clip ngắn trước (skill cắt clip nếu có), rồi đổi khung từng clip; đổi khung xong mới đóng phụ đề, để chữ nằm trong vùng an toàn của khung dọc.
-- Chỉ đổi khung, không đổi tiếng; âm thanh giữ nguyên (mã hoá lại AAC).
+Chi tiết nằm trong `references/` của skill này; chỉ mở file của phần đang làm:
+- Ghi chú: `references/ghi-chu.md`

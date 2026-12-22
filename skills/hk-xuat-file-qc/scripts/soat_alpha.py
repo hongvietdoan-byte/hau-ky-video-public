@@ -12,6 +12,9 @@ Cần ffmpeg/ffprobe trong PATH và numpy.
 """
 import argparse, json, subprocess, sys
 import shutil, sys
+import os
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hk-chung"))
+import hk_chung as C  # noqa: E402  (thư viện dùng chung: skills/hk-chung)
 try:
     import numpy as np
 except ImportError:
@@ -78,6 +81,7 @@ def main():
               f"scale=384:-2,tile={cols}x{rows}")
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "nullsrc", "-ss", str(tu), "-t", str(den - tu),
                         "-i", a.file, "-filter_complex", fc, "-frames:v", "1", a.anh], check=True)
+        C.ban_nho(a.anh)
         print(f"# Đã lưu ảnh soát: {a.anh}")
 
 

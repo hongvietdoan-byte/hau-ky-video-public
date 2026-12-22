@@ -10,6 +10,8 @@ tiếng được fade-out 0,13 s ở điểm hết phim cũ rồi đệm im lặ
 Lưu ý: --cat-tu nên rơi đúng keyframe; ProRes là intra-frame nên cắt ở khung nào cũng được.
 """
 import argparse, json, os, subprocess, tempfile, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hk-chung"))
+import hk_chung as C  # noqa: E402  (thư viện dùng chung: skills/hk-chung)
 
 F = ["ffmpeg", "-v", "error", "-y"]
 
@@ -21,15 +23,12 @@ def _can_ffmpeg():
         sys.exit("Chưa có ffmpeg trong PATH. Cài (hỏi người dùng trước): Windows `winget install -e --id Gyan.FFmpeg`, macOS `brew install ffmpeg`, Ubuntu `sudo apt install ffmpeg` — rồi mở terminal mới.")
 
 def run(a):
-    subprocess.run(a, check=True)
+    C.chay(a)
 
 
 def probe(f):
-    d = json.loads(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries",
-        "stream=codec_type,width,height,r_frame_rate,duration,sample_rate", "-of", "json", f]))
-    v = next(s for s in d["streams"] if s["codec_type"] == "video")
-    au = [s for s in d["streams"] if s["codec_type"] == "audio"]
-    return v, (au[0] if au else None)
+    i = C.thong_tin(f)
+    return i["v"], i["a"]
 
 
 def main():

@@ -23,6 +23,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hk-chung"))
+import hk_chung as C  # noqa: E402  (thư viện dùng chung: skills/hk-chung)
 
 DAU_CHAM = ".,!?;:…\"'“”()[]-"
 # Tiếng đệm luôn bỏ
@@ -95,8 +97,7 @@ def chep(video, model, lang):
             if w.word.strip():
                 tu.append({"w": w.word.strip(), "s": round(w.start, 3), "e": round(w.end, 3)})
     ra = os.path.splitext(video)[0] + "_chu.json"
-    with open(ra, "w", encoding="utf-8") as fh:
-        json.dump(tu, fh, ensure_ascii=False, indent=0)
+    C.ghi_chu_tung_tu(ra, tu)
     print(f"Đã lưu {ra} ({len(tu)} chữ). Whisper vẫn có thể bỏ sót tiếng đệm: dùng thêm --bat-dem-an khi cắt.")
 
 
@@ -394,8 +395,7 @@ def _anh_vet_cat(bao, goc, video, toi_da=8, rong=240):
     tam = Image.new("RGB", (rong * 2 + 30, len(hang) * (h + 40) + 10), (24, 24, 28))
     d = ImageDraw.Draw(tam)
     try:
-        f = ImageFont.truetype(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hk-motion", "assets", "fonts",
-                                            "BeVietnamPro-Bold.ttf"), 16)
+        f = ImageFont.truetype(os.path.join(C.THU_MUC_FONT, "BeVietnamPro-Bold.ttf"), 16)
     except Exception:
         f = ImageFont.load_default()
     for j, (x, a, b) in enumerate(hang):
@@ -404,6 +404,7 @@ def _anh_vet_cat(bao, goc, video, toi_da=8, rong=240):
         tam.paste(a, (10, y + 26))
         tam.paste(b, (rong + 20, y + 26))
     tam.save(goc + "_vet_cat.jpg", quality=86)
+    C.ban_nho(goc + "_vet_cat.jpg")  # bản ~800 px cho Claude tự soát
     print("Ảnh trước/sau các vết cắt lớn:", goc + "_vet_cat.jpg")
 
 
@@ -448,8 +449,7 @@ def lam_cat(a):
         with open(goc + "_cat.json", "w", encoding="utf-8") as fh:
             json.dump(bao, fh, ensure_ascii=False, indent=1)
     if tu:
-        with open(goc + "_chu.json", "w", encoding="utf-8") as fh:
-            json.dump(doi_moc(tu, giu), fh, ensure_ascii=False, indent=0)
+        C.ghi_chu_tung_tu(goc + "_chu.json", doi_moc(tu, giu))
     if a.chi_xem:
         md = ghi_ke_hoach(bao, goc, a.video, tt)
         print(json.dumps({k: v for k, v in bao.items() if k not in ("bo", "giu")}, ensure_ascii=False, indent=1))

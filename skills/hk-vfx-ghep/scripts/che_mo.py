@@ -12,6 +12,8 @@ Soát: script xuất ảnh lưới các khung có che (<ra>_soat_che.jpg) — m�
 Chỉ cần ffmpeg cho phần che.
 """
 import argparse, json, os, shutil, subprocess, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hk-chung"))
+import hk_chung as C  # noqa: E402  (thư viện dùng chung: skills/hk-chung)
 
 if not shutil.which("ffmpeg"):
     sys.exit("Không thấy ffmpeg. Cài (hỏi người dùng trước): winget install -e --id Gyan.FFmpeg | brew install ffmpeg | sudo apt install ffmpeg")
@@ -136,6 +138,7 @@ def main():
     # khung đỏ = vị trí vùng che (chỉ trên ảnh soát, không có trong video): kiểm vùng che phủ kín vật cần che
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-copyts", "-ss", f"{bat:.3f}", "-t", f"{tat - bat + 0.01:.3f}", "-i", a.ra,
                     "-vf", ",".join(vien) + f",fps=1/{buoc:.3f},scale=480:-2,tile=4x3", "-frames:v", "1", anh])
+    C.ban_nho(anh)
     if os.path.exists(anh):
         print("Ảnh soát:", anh)
 

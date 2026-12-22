@@ -1,15 +1,13 @@
 ---
 name: hk-mau-anh-sang
-description: Màu và ánh sáng tự động bằng ffmpeg + numpy — chuẩn hoá nguồn về Rec.709 (tone-map HDR sang SDR), cân màu rồi grade theo tông bộ nhận diện (LUT .cube, brand.json), khớp màu nhiều shot theo shot chuẩn (clip AI, nhiều máy quay, gameplay lệch tông) bằng LUT tự sinh, ánh sáng giả khi ghép (glow, light wrap), giữ chữ/logo đọc được trên nền động và màn LED sự kiện, soát bằng waveform. Dùng khi người dùng nhắc màu, grade, LUT, tông màu, ánh sáng, "màu lệch", "bị tối", "chữ/logo chìm", HDR/SDR, màn LED, khớp màu shot, bộ nhận diện, brand color.
+description: Màu và ánh sáng: chuẩn hoá Rec.709 (HDR sang SDR), grade theo LUT hoặc brand.json, khớp màu nhiều shot bằng LUT tự sinh, giữ chữ logo đọc được trên nền động. Dùng khi nhắc màu, grade, LUT, màu lệch, bị tối, khớp màu shot, HDR, màn LED.
 ---
 
 # Màu & ánh sáng
 
 ## Chuẩn bị
 
-Cần ffmpeg/ffprobe; `khop_mau.py` cần thêm numpy. Kiểm: `ffmpeg -version`, `python -c "import numpy"`. Thiếu thì **hỏi người dùng** rồi cài (Windows `winget install -e --id Gyan.FFmpeg`, `py -m pip install --user numpy`; macOS `brew install ffmpeg`; Ubuntu `sudo apt install ffmpeg python3-numpy`). Đường dẫn `scripts/...` tính từ thư mục skill này.
-
-**Windows — đường dẫn trong bộ lọc ffmpeg** (`lut3d=`, `subtitles=`, `ass=`, `movie=`, `drawtext=fontfile=`): dùng `/` và thoát dấu hai chấm của ổ đĩa, `lut3d='C\:/du_an/luts/a.cube'`; hoặc `cd` vào thư mục dự án rồi dùng đường dẫn tương đối (`lut3d='luts/a.cube'`). Script trong bộ này tự làm việc đó.
+Cần ffmpeg và Python 3.9+ (kiểm, cài bằng skill hk-moi-truong; chỉ cài khi người dùng đồng ý). Đường dẫn `scripts/...` tính từ thư mục skill này; Windows chạy `py -X utf8 scripts\...`. Gói riêng của skill này và lệnh cài: `references/chuan-bi.md`.
 
 ## Bộ nhận diện (brand.json) — tuỳ chọn
 
@@ -44,23 +42,10 @@ Dự án có quy định màu/font/logo thì đặt `brand.json` ở gốc thư 
    ```
    Đen không chìm hết dưới 16, trắng không cháy diện lớn trên 235 (thang 8-bit giới hạn TV).
 
-## Chữ và logo đọc được
+## Đọc thêm khi cần
 
-- Logo nhỏ (dưới ~120 px chiều cao ở 1080p) trên nền nhiều chi tiết: thêm viền 4–6 px màu tương phản hoặc tấm nền mờ phía sau.
-- Chữ trên nền động: cỡ tối thiểu ~40 px ở 1080p, có viền hoặc bóng; tránh font mảnh; số liệu dùng font số dày.
-- Bản dọc 9:16: chữ to hơn ~1,4 lần so với bản ngang, tránh vùng giao diện app (skill hk-xuat-nen-tang).
-
-## Màn LED sự kiện
-
-LED sáng và gắt hơn màn dựng: nâng đen lên ~16–20/255 (`colorlevels=romin=0.07:gomin=0.07:bomin=0.07`), tránh trắng cháy diện lớn, tránh đỏ bão hoà diện lớn (nhấp nháy khi camera quay lại), chữ to hơn mức bình thường. Hỏi người dùng độ phân giải/tỉ lệ màn LED để làm preset riêng.
-
-## Ánh sáng giả khi ghép
-
-- **Glow** chữ/logo: `split[a][b];[b]gblur=sigma=12,eq=brightness=0.05[g];[a][g]blend=all_mode=screen`.
-- **Light wrap**: làm mờ nền, nhân với viền alpha của lớp trước, cộng lên — vật ghép "ăn" vào nền. Lệnh ghép chi tiết: skill hk-vfx-ghep.
-- Nội dung ghép lên màn hình/billboard trong cảnh thường quá sạch: giảm bão hoà 5–10%, thêm chút hạt, khớp độ sáng biển thật.
-- Phông xanh: khử tràn xanh (`despill`) sau key, rồi mới chỉnh màu người.
-
-## Tuỳ chọn: phần mềm dựng
-
-Nếu người dùng muốn chỉnh tiếp trong phần mềm khác (DaVinci Resolve bản miễn phí, CapCut), LUT `.cube` từ skill này nạp thẳng được ở đó; không bắt buộc.
+Chi tiết nằm trong `references/` của skill này; chỉ mở file của phần đang làm:
+- Chữ và logo đọc được: `references/chu-va-logo-doc-duoc.md`
+- Màn LED sự kiện: `references/man-led-su-kien.md`
+- Ánh sáng giả khi ghép: `references/anh-sang-gia-khi-ghep.md`
+- Tuỳ chọn: phần mềm dựng: `references/tuy-chon-phan-mem-dung.md`

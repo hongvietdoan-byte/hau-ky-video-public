@@ -1,13 +1,13 @@
 ---
 name: hk-loc-source
-description: Tự lọc và chọn footage/source trước khi dựng — quét thư mục, loại clip hỏng, quá ngắn, tối, mờ/nhòe, im lặng, trùng nhau; dò điểm chuyển cảnh; tạo ảnh lưới để xem nội dung hình; chép lời mọi clip rồi tìm theo từ khoá/câu nói; ra bảng chọn clip (CSV) và danh sách đoạn để đưa thẳng vào cắt ghép. Dùng khi người dùng đưa một thư mục footage/gameplay/phỏng vấn/clip AI, nhắc lọc source, chọn clip, tìm đoạn có câu nói X, tìm cảnh có Y, loại clip lỗi, hoặc trước khi dựng từ nhiều nguồn.
+description: Lọc footage trước khi dựng: loại clip hỏng, tối, mờ, im lặng, trùng; dò cảnh; ảnh lưới; tìm clip theo câu nói; ra bảng chọn clip. Dùng khi có thư mục footage, gameplay, clip AI, cần lọc source, chọn clip, tìm đoạn có câu nói hoặc cảnh nào đó.
 ---
 
 # Lọc source
 
 ## Chuẩn bị
 
-Cần ffmpeg/ffprobe, Python 3.9+, numpy; tìm theo lời cần thêm faster-whisper. Kiểm: `ffmpeg -version`, `python -c "import numpy"`. Thiếu thì **hỏi người dùng** rồi cài: Windows `winget install -e --id Gyan.FFmpeg` + `py -m pip install --user numpy faster-whisper`; macOS `brew install ffmpeg` + pip trong venv; Ubuntu `sudo apt install ffmpeg python3-numpy`. Đường dẫn `scripts/...` tính từ thư mục skill này. Các script **chỉ đọc** footage, không xoá/di chuyển.
+Cần ffmpeg và Python 3.9+ (kiểm, cài bằng skill hk-moi-truong; chỉ cài khi người dùng đồng ý). Đường dẫn `scripts/...` tính từ thư mục skill này; Windows chạy `py -X utf8 scripts\...`. Gói riêng của skill này và lệnh cài: `references/chuan-bi.md`.
 
 ## 1. Quét & chấm điểm kỹ thuật
 
@@ -18,7 +18,7 @@ Ra `bang_source.csv` (mở được bằng Excel) với mỗi clip: GIỮ / XEM 
 
 Chỉnh ngưỡng theo loại footage: `--toi` (độ sáng 0–255, mặc định 35; cảnh đêm/game tối hạ xuống ~20), `--mo` (độ nét, mặc định 40; footage cố ý mờ/bokeh hạ xuống), `--ngan`, `--im` (dBFS), `--trung` (độ giống, bit dHash). Ngoài ngưỡng tuyệt đối, clip **mờ hơn hẳn phần còn lại** của lô (dưới `--mo-tuong-doi` 0.3 × trung vị độ nét, cần ≥ 3 clip) cũng bị đánh XEM LẠI — bắt được bản copy bị nhoè mà ngưỡng cố định bỏ sót. Hai clip trùng nhau: clip kém hơn (mờ hơn, rồi ngắn hơn) bị đánh dấu, clip tốt được giữ.
 
-"XEM LẠI" không có nghĩa là bỏ: Claude mở ảnh lưới của các clip đó để quyết, rồi ghi quyết định vào bảng.
+"XEM LẠI" không có nghĩa là bỏ: Claude xem bản nhỏ `_luoi/<clip>_nho.jpg` của các clip đó để quyết (nhiều clip thì giao tác tử phụ `hk-quet-source`), rồi ghi quyết định vào bảng.
 
 ## 2. Lọc theo nội dung hình
 
@@ -44,8 +44,7 @@ Từ bảng + kết quả tìm, viết danh sách cắt `ds.json`:
 ```
 Thứ tự ưu tiên khi chọn: đúng nội dung brief → nét/sáng → có tiếng sạch → không trùng ý với đoạn đã chọn.
 
-## Lưu ý
+## Đọc thêm khi cần
 
-- Footage lớn: chạy quét qua đêm được; script đọc mẫu 12 khung/clip nên nhanh hơn xem hết.
-- Clip quay màn hình game thường "tối" theo ngưỡng mặc định — hạ `--toi`.
-- File từ điện thoại (VFR, xoay): kiểm cột fps và kích thước; dựng sẽ được đưa về fps chung.
+Chi tiết nằm trong `references/` của skill này; chỉ mở file của phần đang làm:
+- Lưu ý: `references/luu-y.md`

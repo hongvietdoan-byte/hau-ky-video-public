@@ -1,0 +1,318 @@
+{
+ "_ghi_chu": "Bản đồ bộ skill hau-ky-video: mỗi skill thuộc một mảng, gọi code của skill nào, dùng chung định dạng file nào, còn việc gì chờ. Sửa file này khi thêm, gộp hoặc đổi skill, rồi chạy: python kiem-thu/kiem_ban_do.py --viet (so bản đồ với code thật và viết lại BAN-DO.md). Lệnh báo lỗi khi code gọi skill mà bản đồ không khai.",
+ "phien_ban": 1,
+ "mang": {
+  "1": {
+   "ten": "Nền tảng",
+   "viec": "Cài đặt, kiểm máy, cập nhật, thư viện và tài nguyên dùng chung, bộ chạy thử",
+   "skill": [
+    "hk-chung",
+    "hk-moi-truong"
+   ],
+   "cho": [
+    "Cài trọn và chạy thử trên Windows thật và Mac thật (chip M, Intel)",
+    "Máy tự chạy bộ chạy thử trên Windows và Mac mỗi lần ra bản mới"
+   ]
+  },
+  "2": {
+   "ten": "Nguồn và tiền kỳ",
+   "viec": "Lọc footage, kịch bản thành storyboard, tìm và chuẩn bị hình, đọc video mẫu",
+   "skill": [
+    "hk-loc-source",
+    "hk-kich-ban",
+    "hk-hinh-anh",
+    "hk-dung-theo-mau"
+   ],
+   "cho": [
+    "Phân tích video mẫu theo từng cảnh: quay thật, AI hay làm bằng code, và cách dựng lại",
+    "Thử tìm ảnh, b-roll thật qua Openverse, Wikimedia, Pexels, Pixabay",
+    "Thử tạo ảnh AI thật (trả phí, hỏi trước)"
+   ]
+  },
+  "3": {
+   "ten": "Cắt dựng",
+   "viec": "Cắt ghép theo danh sách, làm gọn lời nói, cắt clip ngắn, đổi khung dọc",
+   "skill": [
+    "hk-cat-ghep",
+    "hk-lam-gon-loi-noi",
+    "hk-cat-clip-ngan",
+    "hk-doi-khung-doc"
+   ],
+   "cho": [
+    "Nhỏ dần âm thanh 30 ms ở mỗi chỗ cắt thẳng và tự soát từng chỗ cắt",
+    "Đổi khung theo người đang nói khi hai người ngồi xa nhau",
+    "Thử bám mặt và tách lớp 2.5D trên video thật"
+   ]
+  },
+  "4": {
+   "ten": "Motion và thiết kế",
+   "viec": "Dựng motion từ JSON, chữ động, máy dựng web, mẫu, thiết kế UI, báo cáo số liệu",
+   "skill": [
+    "hk-motion",
+    "hk-thiet-ke",
+    "hk-bao-cao-so-lieu"
+   ],
+   "cho": [
+    "Nền trong suốt qua seek2mp4: dựng hai lượt màu và mặt nạ rồi ghép ProRes 4444",
+    "Cảnh 3D nhẹ bằng three.js (MIT) trong máy dựng web",
+    "Ảnh tĩnh thành cảnh 3D chuyển động (Depth Anything V2 bản nhỏ, Apache-2.0)",
+    "Sửa 6 lỗi khung trùng ở cảnh cuối mẫu su-kien",
+    "Luật thiết kế hai mức: lỗi nặng không cho xuất, lỗi thói quen có lý do thì bỏ qua",
+    "Thử máy dựng web với Chromium thật, seek2mp4 trên Windows GPU và Mac",
+    "Thử đọc Google Sheet thật"
+   ]
+  },
+  "5": {
+   "ten": "Âm thanh và phụ đề",
+   "viec": "Ducking, loudness, SFX, chép lời, phụ đề tiếng Việt",
+   "skill": [
+    "hk-am-thanh",
+    "hk-phu-de"
+   ],
+   "cho": [
+    "Giọng đọc tiếng Việt từ kịch bản, giấy phép thương mại rõ",
+    "Thử chép lời faster-whisper với giọng tiếng Việt thật"
+   ]
+  },
+  "6": {
+   "ten": "Màu và VFX",
+   "viec": "Chuẩn hoá và grade màu, khớp màu, che mờ, overlay, ghép",
+   "skill": [
+    "hk-mau-anh-sang",
+    "hk-vfx-ghep"
+   ],
+   "cho": [
+    "Phóng to ảnh và video, nội suy khung, khử nhấp nháy (Real-ESRGAN, RIFE; kiểm giấy phép mô hình, hỏi trước khi cài)",
+    "Thư viện LUT và tông màu riêng khai trong brand.json"
+   ]
+  },
+  "7": {
+   "ten": "Soát và xuất",
+   "viec": "Soát motion, cổng soát kỹ thuật, xuất nhiều nền tảng",
+   "skill": [
+    "hk-soat-motion",
+    "hk-xuat-file-qc",
+    "hk-xuat-nen-tang"
+   ],
+   "cho": [
+    "Trang duyệt video có góp ý theo mốc thời gian"
+   ]
+  },
+  "8": {
+   "ten": "Quy trình trọn gói",
+   "viec": "Điều phối cả dự án từ nguồn tới bản giao, quy trình phim AI",
+   "skill": [
+    "hk-quy-trinh-du-an",
+    "hk-phim-ai"
+   ],
+   "cho": [
+    "Xuất dòng thời gian sang DaVinci, Premiere, After Effects (OpenTimelineIO, Apache-2.0) cho người dùng khác",
+    "3D nặng bằng Blender: giấy phép GPL, chỉ gọi như phần mềm ngoài; cần quyết có giữ không",
+    "Nhánh dựng thẳng trên CapCut PC: đang gác, chỉ làm khi có cách thật sự ổn"
+   ]
+  },
+  "9": {
+   "ten": "Học từ dự án",
+   "viec": "Học sở thích và nhu cầu của người đang dùng, tự áp cho dự án sau",
+   "skill": [
+    "hk-thich-nghi"
+   ],
+   "cho": [
+    "Để phụ đề, chữ động, xuất nền tảng tự đọc brand.json của dự án, không cần cờ --kieu"
+   ]
+  }
+ },
+ "skill": {
+  "hk-chung": {
+   "viec": "Thư viện dùng chung (không phải skill): kiểm công cụ, đọc thông tin video, font, chủ đề màu, hồ sơ học",
+   "goi": []
+  },
+  "hk-moi-truong": {
+   "viec": "Kiểm và cài ffmpeg, Python, gói; cập nhật bộ skill",
+   "goi": []
+  },
+  "hk-loc-source": {
+   "viec": "Lọc clip hỏng, tối, mờ, trùng; tìm lời",
+   "goi": [
+    "hk-chung"
+   ]
+  },
+  "hk-kich-ban": {
+   "viec": "Kịch bản thành storyboard có thời lượng",
+   "goi": [
+    "hk-chung"
+   ],
+   "dinh_dang": [
+    "storyboard"
+   ]
+  },
+  "hk-hinh-anh": {
+   "viec": "Tìm ảnh có giấy phép, ảnh AI, vẽ, tách nền",
+   "goi": [
+    "hk-chung"
+   ]
+  },
+  "hk-dung-theo-mau": {
+   "viec": "Đọc clip mẫu thành công thức dựng rồi áp",
+   "goi": [
+    "hk-chung"
+   ],
+   "dinh_dang": [
+    "danh-sach-cat"
+   ]
+  },
+  "hk-cat-ghep": {
+   "viec": "Cắt ghép từ danh sách cắt, chuyển cảnh, khớp nhịp, nối theo đoạn",
+   "goi": [
+    "hk-chung"
+   ],
+   "dinh_dang": [
+    "danh-sach-cat",
+    "chia-doan"
+   ]
+  },
+  "hk-lam-gon-loi-noi": {
+   "viec": "Cắt tiếng đệm, lặp, lặng; zoom nhấn",
+   "goi": [
+    "hk-chung"
+   ],
+   "dinh_dang": [
+    "chu-tung-tu"
+   ]
+  },
+  "hk-cat-clip-ngan": {
+   "viec": "Video dài thành clip ngắn MXH",
+   "goi": [
+    "hk-chung"
+   ]
+  },
+  "hk-doi-khung-doc": {
+   "viec": "16:9 sang 9:16 có khung bám đối tượng",
+   "goi": [
+    "hk-chung"
+   ]
+  },
+  "hk-motion": {
+   "viec": "Motion từ JSON (7 phần: nền, chữ, lớp, khối, chuyển, dựng, mẫu), chữ động nhanh, máy dựng web",
+   "goi": [
+    "hk-chung"
+   ],
+   "dinh_dang": [
+    "canh",
+    "storyboard",
+    "chia-doan"
+   ]
+  },
+  "hk-thiet-ke": {
+   "viec": "Chủ đề, bảng màu thương hiệu, tương phản, luật UI",
+   "goi": [
+    "hk-chung",
+    "hk-motion"
+   ]
+  },
+  "hk-bao-cao-so-lieu": {
+   "viec": "Bảng số liệu thành video báo cáo",
+   "goi": [],
+   "dinh_dang": [
+    "canh"
+   ]
+  },
+  "hk-am-thanh": {
+   "viec": "Ducking, loudness, cắt lặng, SFX tự đặt",
+   "goi": [
+    "hk-chung"
+   ]
+  },
+  "hk-phu-de": {
+   "viec": "Chép lời, chia dòng tiếng Việt, 10 kiểu phụ đề",
+   "goi": [
+    "hk-chung"
+   ],
+   "dinh_dang": [
+    "chu-tung-tu",
+    "brand"
+   ]
+  },
+  "hk-mau-anh-sang": {
+   "viec": "Chuẩn hoá Rec.709, grade, khớp màu",
+   "goi": [
+    "hk-chung"
+   ],
+   "dinh_dang": [
+    "brand"
+   ]
+  },
+  "hk-vfx-ghep": {
+   "viec": "Che mờ, overlay, ghép alpha",
+   "goi": [
+    "hk-chung"
+   ]
+  },
+  "hk-soat-motion": {
+   "viec": "Soát giật, tốc độ, chữ, vùng an toàn",
+   "goi": [
+    "hk-chung"
+   ]
+  },
+  "hk-xuat-file-qc": {
+   "viec": "Cổng soát kỹ thuật, alpha, master",
+   "goi": [
+    "hk-chung"
+   ]
+  },
+  "hk-xuat-nen-tang": {
+   "viec": "Một lệnh ra nhiều bản cho từng nền tảng",
+   "goi": [
+    "hk-chung"
+   ],
+   "dinh_dang": [
+    "brand"
+   ]
+  },
+  "hk-quy-trinh-du-an": {
+   "viec": "Thư mục, phiên bản, vòng góp ý, chốt, bàn giao, chia đoạn cho phiên phụ",
+   "goi": [
+    "hk-chung",
+    "hk-motion",
+    "hk-cat-ghep"
+   ],
+   "dinh_dang": [
+    "gop-y",
+    "brand",
+    "chia-doan"
+   ]
+  },
+  "hk-phim-ai": {
+   "viec": "Phim AI: tờ storyboard, animatic, take, duyệt, tự ghép",
+   "goi": [
+    "hk-chung",
+    "hk-motion",
+    "hk-cat-ghep"
+   ],
+   "dinh_dang": [
+    "storyboard",
+    "canh",
+    "danh-sach-cat"
+   ]
+  },
+  "hk-thich-nghi": {
+   "viec": "Học sở thích người dùng từ góp ý và lời nói, áp vào brand.json",
+   "goi": [
+    "hk-chung"
+   ],
+   "dinh_dang": [
+    "gop-y",
+    "brand"
+   ]
+  }
+ },
+ "dinh_dang": {
+  "storyboard": "sb.json: cảnh, lời, chữ, hình, thời lượng (hk-kich-ban viết; hk-motion, hk-phim-ai đọc)",
+  "canh": "canh.json: khung, cảnh, lớp, chuyển cảnh, âm thanh (hk-motion dựng; hk-bao-cao-so-lieu, hk-phim-ai viết)",
+  "danh-sach-cat": "ds.json: đoạn, vào, ra, chuyển cảnh, LUT (hk-cat-ghep dựng; hk-dung-theo-mau, hk-phim-ai viết)",
+  "chu-tung-tu": "<video>_chu.json: từng chữ có mốc s, e (hk-phu-de, hk-lam-gon-loi-noi)",
+  "gop-y": "GOP_Y.md: góp ý theo mốc, cách xử lý (hk-quy-trinh-du-an viết; hk-thich-nghi đọc)",
+  "brand": "brand.json của dự án: màu, font, logo, phụ đề, âm thanh, xuất, thoi_quen (hk-thich-nghi điền sở thích đã học)",
+  "chia-doan": "chia_doan/khung_chung.json + dNN/canh.json|ds.json: khung chung khoá và từng đoạn cho phiên phụ (hk-quy-trinh-du-an chia và ghép; đoạn theo định dạng của hk-motion, hk-cat-ghep)"
+ }
+}

@@ -12,13 +12,14 @@ Mốc đặt (JSON):  [{"t": 3.20, "loai": "whoosh", "db": -6}, {"t": 7.5, "loai
 Cần ffmpeg; numpy (nếu có) để tìm đỉnh SFX, không có thì coi đỉnh ở 30% độ dài file.
 """
 import argparse, glob, json, os, shutil, subprocess, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hk-chung"))
+import hk_chung as C  # noqa: E402  (thư viện dùng chung: skills/hk-chung)
 
 DUOI = (".wav", ".mp3", ".aif", ".aiff", ".flac", ".ogg", ".m4a")
 
 
 def can(t):
-    if not shutil.which(t):
-        sys.exit(f"Không thấy {t} (Windows: winget install -e --id Gyan.FFmpeg | macOS: brew install ffmpeg).")
+    C.can(t)
 
 
 def dai(f):

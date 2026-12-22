@@ -13,7 +13,8 @@ chỉ đẹp hơn ở các phần trên. Trình duyệt chỉ vẽ ra ảnh, kh�
 Cần: pip install playwright && python -m playwright install chromium (bộ cài đặt làm sẵn việc này). Thiếu thì tự lùi về máy Python.
 
   python motion_web.py kiem
-  python motion_web.py dung canh.json --ra video.mp4 [--chat-luong nhap|chuan|cao]
+  python motion_web.py dung canh.json --ra video.mp4 [--chat-luong nhap|chuan|cao] [--canh 3] [--ca-video]
+      (theo từng cảnh như motion.py: khung Lottie/shader và đoạn đã dựng lưu ở .motion_tam/<tên>_web_*/, cảnh không đổi được lấy lại)
   python motion_web.py xem  canh.json [--ra xem.jpg] [--t 1,2.5]
   python motion_web.py mau                    # liệt kê kiểu chữ web và shader
 
@@ -21,6 +22,8 @@ Thư viện dùng (chỉ giấy phép mở rõ ràng): Playwright (Apache-2.0), 
 Không dùng GSAP, không dùng Remotion.
 """
 import argparse, base64, io, json, os, sys, tempfile, shutil
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hk-chung"))
+import hk_chung as C  # noqa: E402  (thư viện dùng chung: skills/hk-chung)
 
 THU_MUC = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, THU_MUC)
@@ -142,7 +145,6 @@ class TrinhVe:
 
     def _mo_trang(self):
         fonts = []
-        thu = os.path.join(THU_MUC, "..", "assets", "fonts")
         for i, f in enumerate(M.ds_font(self.goc)):
             self._font_id[os.path.abspath(f)] = "f%d" % i
             fonts.append("@font-face{font-family:'f%d';src:url('%s');font-weight:%s;}" % (i, _url(f), "100 900" if "[" in os.path.basename(f) else "400"))
@@ -257,34 +259,88 @@ class TrinhVe:
         return rong
 
 
-def gan_may_web(spec_path):
-    """Chuẩn bị spec cho máy web: lớp lottie/shader -> chuỗi khung; chữ kieu_web -> vẽ bằng trình duyệt. Trả về (spec mới, TrinhVe)."""
+class _TreTrinhVe:
+    """Mở Chromium khi thật sự cần vẽ (cảnh nào cũng đã lưu thì không mở trình duyệt)."""
+
+    def __init__(self, goc):
+        self.goc = goc
+        self._tv = None
+        self.tam = tempfile.mkdtemp(prefix="motion_web_")
+
+    def _lay(self):
+        if self._tv is None:
+            self._tv = TrinhVe(self.goc)
+        return self._tv
+
+    def __getattr__(self, k):
+        return getattr(self._lay(), k)
+
+    def dong(self):
+        if self._tv:
+            self._tv.dong()
+        shutil.rmtree(self.tam, ignore_errors=True)
+
+
+def _dau_tep(p):
+    try:
+        st = os.stat(p)
+        return "%s|%d|%d" % (os.path.basename(p), st.st_size, int(st.st_mtime))
+    except OSError:
+        return p + "|thieu"
+
+
+def ban_may_web():
+    """Dấu của máy web (mã motion_web.py): đổi mã thì không dùng lại khung đã vẽ."""
+    import hashlib
+    with open(os.path.abspath(__file__), "rb") as fh:
+        return hashlib.sha256(fh.read()).hexdigest()[:8]
+
+
+def gan_may_web(spec_path, thu_muc_luu=None):
+    """Chuẩn bị spec cho máy web: lớp lottie/shader -> chuỗi khung; chữ kieu_web -> vẽ bằng trình duyệt. Trả về (spec mới, TrinhVe).
+    thu_muc_luu: nơi lưu khung lottie/shader đã vẽ (dùng lại lần sau nếu lớp không đổi) và spec mới."""
+    import hashlib
     with open(spec_path, encoding="utf-8") as fh:
         spec = json.load(fh)
     goc = spec.get("thu_muc_goc") or os.path.dirname(os.path.abspath(spec_path))
     k = spec.get("khung", {})
     W, H, fps = int(k.get("rong", 1080)), int(k.get("cao", 1920)), float(k.get("fps", 30))
-    tv = TrinhVe(goc)
-    M.MAY_WEB = True  # chữ kieu_web không cần vẽ gần giống nữa
+    tv = _TreTrinhVe(goc)
+    noi = thu_muc_luu or tv.tam
+    os.makedirs(noi, exist_ok=True)
+    M.TRANG_THAI["may_web"] = True  # chữ kieu_web không cần vẽ gần giống nữa
     for ci, C in enumerate(spec["canh"]):
         for li, L in enumerate(C.get("lop", [])):
             if L.get("loai") not in M.LOP_CHI_WEB:
                 continue
             bd = float(L.get("bd", 0))
             dai = float(L.get("kt", C["dai"])) - bd
-            d = os.path.join(tv.tam, "c%d_l%d" % (ci, li))
-            os.makedirs(d)
-            print("  máy web: vẽ lớp %s cảnh %d (%d khung)..." % (L["loai"], ci + 1, int(dai * fps)), flush=True)
+            khoa = json.dumps([L, W, H, fps, round(dai, 4), _dau_tep(os.path.join(goc, L["file"])) if L.get("file") else ""],
+                              sort_keys=True, ensure_ascii=False)
+            d = os.path.join(noi, "lop_" + hashlib.sha256(khoa.encode("utf-8")).hexdigest()[:20])
+            xong = os.path.join(d, "_xong.json")
+            if thu_muc_luu and os.path.isfile(xong):
+                with open(xong, encoding="utf-8") as fh:
+                    rong_ve = json.load(fh)["rong"]
+                print("  máy web: dùng lại khung lớp %s cảnh %d" % (L["loai"], ci + 1), flush=True)
+            else:
+                tam = d + ".dang"
+                shutil.rmtree(tam, ignore_errors=True)
+                os.makedirs(tam)
+                print("  máy web: vẽ lớp %s cảnh %d (%d khung)..." % (L["loai"], ci + 1, int(dai * fps)), flush=True)
+                rong_ve = tv.ve_lottie(L, goc, fps, dai, tam) if L["loai"] == "lottie" else tv.ve_shader(L, W, H, fps, dai, tam)
+                with open(os.path.join(tam, "_xong.json"), "w", encoding="utf-8") as fh:
+                    json.dump({"rong": rong_ve}, fh)
+                shutil.rmtree(d, ignore_errors=True)
+                os.replace(tam, d)
             if L["loai"] == "lottie":
-                rong_ve = tv.ve_lottie(L, goc, fps, dai, d)
                 L2 = dict(L, loai="chuoi-anh", thu_muc=d)
                 L2.setdefault("rong", rong_ve)
             else:
-                rong_ve = tv.ve_shader(L, W, H, fps, dai, d)
                 L2 = dict(L, loai="chuoi-anh", thu_muc=d, rong=W, z=L.get("z", 3.0))
             C["lop"][li] = L2
     spec["thu_muc_goc"] = goc
-    p2 = os.path.join(tv.tam, "spec_web.json")
+    p2 = os.path.join(noi, "_spec_web.json")
     with open(p2, "w", encoding="utf-8") as fh:
         json.dump(spec, fh, ensure_ascii=False)
 
@@ -332,6 +388,8 @@ def main(argv=None):
     a.add_argument("--chat-luong", choices=["nhap", "chuan", "cao"], default="chuan")
     a.add_argument("--tu", type=float, default=0.0)
     a.add_argument("--den", type=float)
+    a.add_argument("--ca-video", action="store_true", help="dựng một mạch, không dùng đoạn đã lưu")
+    a.add_argument("--canh", type=int, help="chỉ dựng đoạn quanh cảnh này (đếm từ 1)")
     a = sub.add_parser("xem")
     a.add_argument("spec")
     a.add_argument("--ra")
@@ -363,7 +421,11 @@ def main(argv=None):
         return 0
     tv = None
     try:
-        p2, tv = gan_may_web(g.spec)
+        luu = None
+        if g.lenh == "dung":  # lưu khung lottie/shader và đoạn đã dựng riêng cho máy web, cạnh file JSON
+            luu = os.path.join(os.path.dirname(os.path.abspath(g.spec)), ".motion_tam",
+                               os.path.splitext(os.path.basename(g.spec))[0] + "_web_" + ban_may_web())
+        p2, tv = gan_may_web(g.spec, luu)
         D = M.Dung(p2, getattr(g, "chat_luong", "chuan") if g.lenh == "dung" else "nhap")
         D.ctx["may_web"] = True
         if g.lenh == "xem":
@@ -378,7 +440,10 @@ def main(argv=None):
             print("Ảnh xem nhanh:", ra)
             return 0
         log_path = os.path.splitext(g.ra)[0] + "_motion_log.json"
-        D.dung_video(g.ra, g.tu, g.den, log_path)
+        if g.ca_video or g.tu or g.den is not None:
+            D.dung_video(g.ra, g.tu, g.den, log_path)
+        else:  # theo từng cảnh, tuần tự (trình duyệt chỉ có trong tiến trình này): cảnh không đổi được lấy lại
+            D.dung_theo_canh(g.ra, log_path, thu_muc_tam=luu, luong=1, chi_canh=g.canh)
         print("Nhật ký cho bước soát:", log_path)
         return 0
     except Exception as e:

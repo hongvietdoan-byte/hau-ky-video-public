@@ -8,14 +8,18 @@
   # 3) Xem các ý còn mở / đánh dấu xong
   python vong_gop_y.py mo
   python vong_gop_y.py xong 4 5 --ban v4
+  # 4) Đầu phiên: trạng thái gọn (thay cho đọc lại nhiều file) / cuối phiên: ghi việc làm tiếp
+  python vong_gop_y.py trang-thai
+  python vong_gop_y.py ghi-tiep "Đang sửa ý 4 (nhạc lấn lời), script p012; tiếp: gói v4"
 Tệp sổ (trong thư mục dự án, hoặc --du-an): PHIEN_BAN.md, GOP_Y.md. Gói xem ở: _duyet/<ban>/
 """
 import argparse, datetime, glob, json, os, re, shutil, subprocess, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hk-chung"))
+import hk_chung as C  # noqa: E402  (thư viện dùng chung: skills/hk-chung)
 
 
 def can(t):
-    if not shutil.which(t):
-        sys.exit(f"Không thấy {t} (Windows: winget install -e --id Gyan.FFmpeg | macOS: brew install ffmpeg).")
+    C.can(t)
 
 
 def tim_font():
@@ -87,9 +91,60 @@ def ghi_gop_y(p, hang):
             fh.write("| " + " | ".join(r) + " |\n")
 
 
+DAU_TIEP = "## LÀM TIẾP TỪ ĐÂY"
+
+
+def trang_thai(du_an, gp):
+    """Tối đa khoảng 12 dòng: đủ để bắt đầu phiên mới mà không mở lại các sổ."""
+    ten = os.path.basename(os.path.abspath(du_an))
+    ban = ""
+    nk = os.path.join(du_an, "PHIEN_BAN.md")
+    if os.path.exists(nk):
+        ds = re.findall(r"^## (\S+) — (.+)$", open(nk, encoding="utf-8").read(), re.M)
+        if ds:
+            ban = "%s (%s), %d bản" % (ds[-1][0], ds[-1][1], len(ds))
+    print("Dự án %s: bản mới nhất %s" % (ten, ban or "chưa có"))
+    hang = doc_gop_y(gp)
+    mo = [r for r in hang if r[-1] not in ("✅", "⛔")]
+    print("Góp ý: %d ý, còn mở %d" % (len(hang), len(mo)))
+    for r in mo[:5]:
+        print("  #%s [%s @ %s] %s %s" % (r[0], r[1], r[2], r[3][:70], r[-1]))
+    if len(mo) > 5:
+        print("  ... (xem hết: vong_gop_y.py mo)")
+    ch = os.path.join(du_an, "CHOT_HIEN_TAI.md")
+    if os.path.exists(ch):
+        t = open(ch, encoding="utf-8").read()
+        if DAU_TIEP in t:
+            dong = [l for l in t.split(DAU_TIEP, 1)[1].strip().splitlines() if l.strip()][:4]
+            print("Làm tiếp: " + " / ".join(x.strip("- ") for x in dong))
+    sc = sorted(glob.glob(os.path.join(du_an, "_lam_viec", "p[0-9]*")))
+    if sc:
+        print("Script mới nhất: %s (tổng %d)" % (os.path.basename(sc[-1]), len(sc)))
+    b = os.path.join(du_an, "brand.json")
+    if os.path.exists(b):
+        try:
+            tq = json.load(open(b, encoding="utf-8")).get("thoi_quen", {})
+            if tq:
+                print("Thói quen người dùng (brand.json): " + "; ".join(
+                    "%s: %s" % (k, v if not isinstance(v, list) else ", ".join(v)) for k, v in tq.items())[:200])
+        except ValueError:
+            print("brand.json lỗi cú pháp")
+
+
+def ghi_tiep(du_an, noi_dung):
+    """Thay khối LÀM TIẾP TỪ ĐÂY trong CHOT_HIEN_TAI.md (phiên sau chỉ cần trang-thai)."""
+    ch = os.path.join(du_an, "CHOT_HIEN_TAI.md")
+    t = open(ch, encoding="utf-8").read() if os.path.exists(ch) else "# Chốt hiện tại\n"
+    t = t.split(DAU_TIEP)[0].rstrip() + "\n\n%s\n%s (%s)\n" % (DAU_TIEP, noi_dung,
+                                                              datetime.datetime.now().strftime("%d/%m %H:%M"))
+    with open(ch, "w", encoding="utf-8") as fh:
+        fh.write(t)
+    print("Đã ghi việc làm tiếp vào", ch)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("lenh", choices=["goi", "gop-y", "mo", "xong"])
+    ap.add_argument("lenh", choices=["goi", "gop-y", "mo", "xong", "trang-thai", "ghi-tiep"])
     ap.add_argument("muc", nargs="*")
     ap.add_argument("--file"); ap.add_argument("--ban", default="")
     ap.add_argument("--thay-doi", nargs="*")
@@ -113,6 +168,10 @@ def main():
             hang.append([str(so), a.ban, moc, nd.replace("|", "/"), "", "", "⏳"])
         ghi_gop_y(gp, hang)
         print(f"Đã ghi {len(a.muc)} góp ý vào {gp}")
+    elif a.lenh == "trang-thai":
+        trang_thai(a.du_an, gp)
+    elif a.lenh == "ghi-tiep":
+        ghi_tiep(a.du_an, " ".join(a.muc))
     elif a.lenh == "mo":
         for r in doc_gop_y(gp):
             if r[-1] not in ("✅", "⛔"):

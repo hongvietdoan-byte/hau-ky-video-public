@@ -1,6 +1,6 @@
 ---
 name: hk-moi-truong
-description: Kiểm tra, cài và cập nhật môi trường cho việc dựng/hậu kỳ video bằng Claude Code trên Windows, macOS, Linux — ffmpeg/ffprobe (bản có ProRes, loudnorm, zscale, libass), Python 3.9+, numpy, Pillow, gói tuỳ chọn (faster-whisper, opencv-python, psd-tools, resvg-py, rembg), máy dựng web (Playwright + Chromium); cài hết một lần và cập nhật bộ skill lên bản mới. Không cần phần mềm dựng nào. Dùng khi bắt đầu trên một máy mới, khi script báo "không thấy ffmpeg"/"thiếu numpy", khi người dùng hỏi cần cài gì, muốn cập nhật bộ skill, hỏi có bản mới không, hoặc trước một việc dựng video lớn.
+description: Kiểm, cài một lần và cập nhật môi trường trên Windows, macOS, Linux: ffmpeg, Python, gói, máy dựng web; nhận biết Mac chip M, Intel. Dùng trên máy mới, khi script báo thiếu ffmpeg hay gói, khi hỏi cần cài gì, muốn cập nhật hoặc có bản mới không.
 ---
 
 # Môi trường dựng video
@@ -32,28 +32,18 @@ Từng lệnh lẻ nếu muốn tự làm:
 
 Sau khi cài trên Windows phải **mở terminal mới** để PATH cập nhật. ffmpeg nằm ngoài PATH thì đặt biến `FFMPEG_DIR` trỏ tới thư mục chứa ffmpeg.
 
-## 3. Lưu ý
-
-- macOS/Linux: nếu có `~/.hau-ky-video/venv` (do bộ cài tạo), chạy script của mọi skill bằng `~/.hau-ky-video/venv/bin/python`.
-
-- Bản ffmpeg "essentials" thiếu vài filter (zscale…); bản "full" của gyan.dev, Homebrew và apt có đủ.
-- Có GPU NVIDIA: dùng `h264_nvenc`/`hevc_nvenc` cho bản nháp nhanh; bản giao vẫn nên `libx264 -preset slow` cho chất lượng ổn định.
-- Windows: chạy script Python bằng `py -X utf8` để tên file tiếng Việt không lỗi.
-- Ghi kết quả kiểm tra vào ghi chú dự án để phiên sau không phải kiểm lại.
-- Font tiếng Việt: không cần cài vào máy. Skill hk-motion mang sẵn 31 họ font giấy phép SIL OFL (đủ dấu); hk-phu-de tự dùng thư mục font đó khi đóng phụ đề.
-
-## 4. Cài hết một lần
-
-Bộ cài `cai-dat/cai_dat.py` (ở gốc bộ skill: `../../cai-dat/cai_dat.py` tính từ thư mục skill này, hoặc `~/.hau-ky-video/bo-skill/cai-dat/cai_dat.py`):
-- `cai_dat.py kiem`: chỉ đọc, in máy có gì, thiếu gì, dung lượng nếu cài hết.
-- `cai_dat.py cai-het`: sau **một** câu đồng ý, cài mọi gói Python (bắt buộc + tuỳ chọn) và tải Chromium cho máy dựng web (khoảng 500 MB, 10 đến 20 phút). Một nhóm lỗi không chặn nhóm khác; máy dựng Python vẫn chạy khi thiếu Chromium.
-
 ## 5. Cập nhật bộ skill
 
-- `cai_dat.py cap-nhat --kiem`: chỉ đọc, so bản đang dùng với bản mới nhất trên kho GitHub công khai (cần máy đã đăng nhập `gh` hoặc git có quyền đọc kho).
+- `cai_dat.py cap-nhat --kiem`: chỉ đọc, so bản đang dùng với bản mới nhất trên kho GitHub công khai (đọc qua web, không cần đăng nhập).
 - Có bản mới → nói người dùng bản mới số mấy, hỏi một câu, đồng ý thì `cai_dat.py cap-nhat`. Cài từ GitHub: cập nhật plugin qua Claude Code. Cài từ zip: tải bản mới về, chép đè, cập nhật plugin. Sau đó `kiem` để cài gói mới nếu bản mới cần, và nói người dùng thoát Claude Code rồi mở lại.
 - Không có quyền đọc kho (người nhận file zip): nhận file zip bản mới rồi `cai_dat.py cap-nhat --tu-zip <file.zip>`, hoặc giải nén, mở thư mục bằng Claude Code, gõ "cài đặt".
 
 ## 6. Cho người không chuyên
 
 Người dùng mới thường chỉ cần nói "kiểm tra máy để làm video". Claude chạy bước 1, rồi nói bằng lời thường: máy thiếu gì, cài mất khoảng bao lâu, và **hỏi một câu** trước khi cài. Trên Windows nên để họ tự chạy lệnh cài trong cửa sổ PowerShell (winget có thể hỏi điều khoản, đó là phần của họ). Sau khi cài, chạy lại bước 1 để xác nhận.
+
+## Đọc thêm khi cần
+
+Chi tiết nằm trong `references/` của skill này; chỉ mở file của phần đang làm:
+- 3. Lưu ý: `references/3-luu-y.md`
+- 4. Cài hết một lần: `references/4-cai-het-mot-lan.md`

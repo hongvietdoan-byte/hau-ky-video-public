@@ -17,6 +17,8 @@ Bắt buộc: Python 3.9+, Pillow, numpy. Tuỳ chọn: resvg-py (SVG), rembg (t
 Mặc định chỉ lấy ảnh được DÙNG THƯƠNG MẠI và được CHỈNH SỬA (cắt, phủ chữ, làm motion).
 """
 import argparse, base64, io, json, math, os, re, sys, urllib.parse, urllib.request
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hk-chung"))
+import hk_chung as C  # noqa: E402  (thư viện dùng chung: skills/hk-chung)
 
 try:
     import numpy as np
@@ -462,9 +464,9 @@ def lenh_ai(a):
 # ----------------------------------------------------------------------------- xem, nguồn
 
 def _font(co):
-    for p in (os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hk-motion", "assets", "fonts", "BeVietnamPro-Bold.ttf"),):
-        if os.path.isfile(p):
-            return ImageFont.truetype(p, co)
+    p = C.file_font()
+    if p:
+        return ImageFont.truetype(p, co)
     try:
         return ImageFont.load_default(co)
     except TypeError:

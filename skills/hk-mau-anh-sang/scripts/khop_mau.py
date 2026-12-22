@@ -10,6 +10,8 @@ Khớp kiểu "trung bình + độ tương phản từng kênh" — sửa lệch
 màu từng vật. --manh (0-1) giảm mức chỉnh cho tự nhiên. Luôn mở ảnh so sánh (--so-sanh) để soát.
 """
 import argparse, json, os, shutil, subprocess, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hk-chung"))
+import hk_chung as C  # noqa: E402  (thư viện dùng chung: skills/hk-chung)
 
 try:
     import numpy as np
@@ -21,12 +23,7 @@ if not shutil.which("ffmpeg"):
 W, H = 160, 90
 
 
-def thoi_luong(f):
-    try:
-        return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
-                                              "-of", "csv=p=0", f]).strip() or 0)
-    except Exception:
-        return 0.0
+thoi_luong = C.thoi_luong
 
 
 def mau(f, n=8, tu=None):

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="hau-ky-video" content="mau:chu_dong">
+<link rel="stylesheet" href="hk_tai_nguyen/hk_font.css"><link rel="stylesheet" href="hk_tai_nguyen/hk_web.css">
+<style>
+#khoi { position: absolute; left: 8%; right: 8%; top: 50%; transform-origin: 50% 50%; }
+.dong { display: block; font-size: calc(var(--u) * 11); text-transform: none; white-space: nowrap; }
+.dong.nho { font-size: calc(var(--u) * 7.5); }
+#phu { margin-top: calc(var(--u) * 4); font-size: calc(var(--u) * 3.6); color: var(--chu-phu); letter-spacing: .02em; }
+#gach { height: calc(var(--u) * 1.1); width: calc(var(--u) * 22); background: linear-gradient(90deg, var(--nhan), var(--nhan-2));
+  border-radius: 99px; transform-origin: 0 50%; margin-top: calc(var(--u) * 2.5); }
+.giua { text-align: center; } .giua #gach { margin-left: auto; margin-right: auto; transform-origin: 50% 50%; }
+</style></head><body>
+<div class="hk-nen"></div><div class="hk-hat-sang" id="sang"></div>
+<div id="khoi"></div>
+<script>window.HK_DU_LIEU=/*__DU_LIEU__*/{};window.HK_CHU_DE=/*__CHU_DE__*/{};window.HK_FONT=/*__FONT__*/[];</script>
+<script src="hk_tai_nguyen/hk_web.js"></script>
+<script>
+/* Chữ động: từng dòng hiện theo nhịp (mặt nạ trượt, lò xo, tung chữ), dòng nhấn tô màu chuyển, gạch nhấn, rồi rút ra gọn. */
+(function () {
+  var D = HK.du_lieu, giay = D.giay || 6, kieu = D.kieu || 'mat-na', nhan = D.nhan_dong == null ? 1 : D.nhan_dong;
+  var khoi = document.getElementById('khoi'), sang = document.getElementById('sang');
+  if ((D.can || 'giua') === 'giua') khoi.className = 'giua';
+  var dongs = (D.dong || ['TIÊU ĐỀ']).map(function (chu, i) {
+    var el = document.createElement('div'); el.className = 'dong hk-tieu-de' + (chu.length > 14 ? ' nho' : '');
+    khoi.appendChild(el);
+    var phan = HK.tachChu(el, chu, kieu === 'tung-chu' ? 'chu' : 'tu');
+    if (i === nhan) phan.forEach(function (s) { s.classList.add('hk-to-mau'); });
+    return { el: el, phan: phan, bd: 0.25 + i * (D.nhip || 0.32) };
+  });
+  var gach = document.createElement('div'); gach.id = 'gach'; khoi.appendChild(gach);
+  var phu = document.createElement('div'); phu.id = 'phu'; phu.className = 'hk-nhan-chu'; khoi.appendChild(phu);
+  var phuPhan = D.phu ? HK.tachChu(phu, D.phu, 'tu') : [];
+  var batDauRa = giay - 0.7, r = HK.soNgauNhien(7);
+  var lech = []; dongs.forEach(function (d) { d.phan.forEach(function () { lech.push([r() * 2 - 1, r() * 2 - 1]); }); });
+  HK.ve(function (t, W, H) {
+    var u = Math.min(W, H) / 100, k = 0, cuoi = dongs.length ? dongs[dongs.length - 1].bd : 0;
+    khoi.style.transform = 'translateY(-50%) scale(' + (1 + 0.04 * HK.p(t, 0, giay, 'inOutSine')) + ')';
+    sang.style.width = sang.style.height = (60 * u) + 'px';
+    sang.style.left = (W * (0.3 + 0.4 * HK.p(t, 0, giay, 'inOutSine')) - 30 * u) + 'px'; sang.style.top = (H * 0.32 - 30 * u) + 'px';
+    sang.style.background = 'var(--nhan)';
+    dongs.forEach(function (d, i) {
+      d.phan.forEach(function (s, j) {
+        var bd = d.bd + j * (kieu === 'tung-chu' ? 0.03 : 0.06), ra = 1 - HK.p(t, batDauRa + (i * 0.05 + j * 0.02), 0.45, 'nhan-manh-ra');
+        var l = lech[k++], tf;
+        if (kieu === 'lo-xo') {
+          var e = HK.p(t, bd, 0.7, 'lo-xo'); tf = 'translateY(' + (1 - e) * 30 + '%) scale(' + (0.35 + 0.65 * e) + ')';
+          s.style.opacity = HK.clamp((t - bd) / 0.12, 0, 1) * ra;
+        } else if (kieu === 'tung-chu') {
+          var e2 = HK.p(t, bd, 0.65, 'outBack'); tf = 'translate(' + l[0] * (1 - e2) * 40 + '%,' + (1 - e2) * (60 + 40 * l[1]) + '%) rotate(' + l[0] * (1 - e2) * 25 + 'deg)';
+          s.style.opacity = HK.clamp((t - bd) / 0.15, 0, 1) * ra;
+        } else {
+          var e3 = HK.p(t, bd, 0.7, 'nhan-manh-vao'); tf = 'translateY(' + (1 - e3) * 150 + '%) rotate(' + (1 - e3) * 6 + 'deg)';
+          s.style.opacity = ra;
+        }
+        s.style.transform = tf + ' translateY(' + (1 - ra) * -40 + '%)';
+        if (s.classList.contains('hk-to-mau')) s.style.backgroundPosition = (100 - 100 * HK.p(t, d.bd, giay - d.bd, 'inOutSine')) + '% 0';
+      });
+    });
+    gach.style.transform = 'scaleX(' + HK.p(t, cuoi + 0.35, 0.6, 'nhan-manh') * (1 - HK.p(t, batDauRa, 0.4, 'nhan-manh-ra')) + ')';
+    phuPhan.forEach(function (s, j) {
+      var e = HK.p(t, cuoi + 0.5 + j * 0.04, 0.6, 'nhan-manh-vao');
+      s.style.transform = 'translateY(' + (1 - e) * 100 + '%)'; s.style.opacity = 1 - HK.p(t, batDauRa, 0.4, 'nhan-manh-ra');
+    });
+  });
+})();
+</script></body></html>

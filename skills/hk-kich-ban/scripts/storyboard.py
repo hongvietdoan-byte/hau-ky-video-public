@@ -14,6 +14,8 @@ Chỉ cần Python 3.9+ và numpy; ffmpeg cho phần đọc âm thanh. Không c�
   - Trong cảnh có thể ghi riêng: "Lời: ...", "Chữ: ...", "Hình: ...". Không ghi thì cả đoạn là lời đọc.
 """
 import argparse, json, os, re, subprocess, sys, unicodedata, difflib
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hk-chung"))
+import hk_chung as C  # noqa: E402  (thư viện dùng chung: skills/hk-chung)
 
 try:
     import numpy as np
@@ -24,8 +26,7 @@ NHAN = {"loi": ("lời", "loi", "voice", "vo", "đọc", "doc"), "chu": ("chữ"
         "hinh": ("hình", "hinh", "visual", "ảnh", "anh", "cảnh quay")}
 
 
-def nfc(s):
-    return unicodedata.normalize("NFC", s)
+nfc = C.nfc
 
 
 def am_tiet(s):

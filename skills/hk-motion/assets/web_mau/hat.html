@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="hau-ky-video" content="mau:hat">
+<link rel="stylesheet" href="hk_tai_nguyen/hk_font.css"><link rel="stylesheet" href="hk_tai_nguyen/hk_web.css">
+<style>
+#cv { position: absolute; inset: 0; }
+#khoi { position: absolute; left: 6%; right: 6%; top: 50%; text-align: center; transform: translateY(-50%); }
+#tieu { font-size: calc(var(--u) * 12.5); text-shadow: 0 0 calc(var(--u) * 4) var(--nhan); }
+#phu { margin-top: calc(var(--u) * 2.5); font-size: calc(var(--u) * 4); color: var(--chu-phu); }
+#loe { position: absolute; inset: 0; background: radial-gradient(60% 40% at 50% 50%, #ffffff, transparent 70%); opacity: 0; mix-blend-mode: screen; }
+</style></head><body>
+<div class="hk-nen"></div><canvas id="cv"></canvas><div id="loe"></div>
+<div id="khoi"><div id="tieu" class="hk-tieu-de"></div><div id="phu" class="hk-nhan-chu"></div></div>
+<script>window.HK_DU_LIEU=/*__DU_LIEU__*/{};window.HK_CHU_DE=/*__CHU_DE__*/{};window.HK_FONT=/*__FONT__*/[];</script>
+<script src="hk_tai_nguyen/hk_web.js"></script>
+<script>
+/* Hạt: vị trí mỗi hạt là công thức của t (không cộng dồn từng khung), nên khung nào cũng tính độc lập, đúng y hệt. */
+(function () {
+  var D = HK.du_lieu, giay = D.giay || 5, kieu = D.kieu || 'no', N = Math.min(D.so_hat || 420, 3000) * (kieu === 'troi' ? 0.45 : 1) | 0, t0 = D.luc_no == null ? 0.6 : D.luc_no;
+  var cv = document.getElementById('cv'), g = cv.getContext('2d'), loe = document.getElementById('loe'), khoi = document.getElementById('khoi');
+  var tieu = document.getElementById('tieu'); tieu.textContent = D.tieu_de || '';
+  var phu = HK.tachChu(document.getElementById('phu'), D.phu_de || '', 'tu');
+  var cs = getComputedStyle(document.documentElement);
+  var mau = [0, 1, 2, 3].map(function (i) { return cs.getPropertyValue('--bd-' + i).trim() || '#ffffff'; }).concat(['#ffffff']);
+  var r = HK.soNgauNhien(11), hat = [];
+  for (var i = 0; i < N; i++) hat.push({ a: r() * 6.2832, v: 0.25 + Math.pow(r(), 0.6) * 0.9, s: 0.4 + r() * 1.6, m: mau[Math.floor(r() * mau.length)],
+    x: r(), y: r(), song: 0.8 + r() * 1.8, pha: r() * 6.28, tre: r() * 0.25 });
+  function viTriNo(h, dt, u) { /* chuyển động có cản không khí và trọng lực: công thức đóng, không cần mô phỏng từng bước */
+    var k = 2.2, d = (1 - Math.exp(-k * dt)) / k, v = h.v * 210 * u;
+    return [Math.cos(h.a) * v * d, Math.sin(h.a) * v * d + 0.5 * 26 * u * dt * dt];
+  }
+  HK.ve(function (t, W, H) {
+    var u = Math.min(W, H) / 100;
+    if (cv.width !== W) { cv.width = W; cv.height = H; }
+    g.clearRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
+    var cx = W / 2, cy = H / 2;
+    hat.forEach(function (h) {
+      var a, x, y, R;
+      if (kieu === 'troi') { /* bụi sáng trôi lên, quấn vòng theo t */
+        x = (h.x * W + Math.sin(t * h.song * 0.6 + h.pha) * 3 * u); y = ((h.y * (H + 20 * u) - t * (4 + 10 * h.v) * u) % (H + 20 * u) + H + 20 * u) % (H + 20 * u) - 10 * u;
+        R = h.s * 0.8 * u * (0.6 + 0.4 * Math.sin(t * h.song + h.pha)); a = 0.2 + 0.3 * h.v;
+        var gr = g.createRadialGradient(x, y, 0, x, y, R * 3); gr.addColorStop(0, h.m); gr.addColorStop(1, 'transparent');
+        g.globalAlpha = a; g.fillStyle = gr; g.beginPath(); g.arc(x, y, R * 3, 0, 6.2832); g.fill(); return;
+      }
+      var dt = t - t0 - h.tre * 0.15; if (dt <= 0) return;
+      var song = kieu === 'tia-lua' ? 1.6 : 2.4, life = dt / (song * (0.5 + h.v * 0.6)); if (life >= 1) return;
+      var p = viTriNo(h, dt, u); x = cx + p[0]; y = cy + p[1];
+      a = Math.pow(1 - life, 1.6);
+      if (kieu === 'tia-lua') { var q = viTriNo(h, Math.max(0, dt - 0.06), u);
+        g.globalAlpha = a; g.strokeStyle = h.m; g.lineWidth = Math.max(1, h.s * 0.35 * u); g.lineCap = 'round';
+        g.beginPath(); g.moveTo(cx + q[0], cy + q[1]); g.lineTo(x, y); g.stroke(); return; }
+      R = h.s * 0.6 * u * (1 - life * 0.5); g.globalAlpha = a; g.fillStyle = h.m; g.beginPath(); g.arc(x, y, R, 0, 6.2832); g.fill();
+    });
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    var bat = kieu === 'troi' ? 0.3 : t0 - 0.05, e = HK.p(t, bat, 0.75, 'lo-xo-nay');
+    var rung = kieu === 'troi' ? 0 : Math.exp(-6 * Math.max(0, t - t0)) * (t > t0 ? 1 : 0);
+    tieu.style.transform = 'translate(' + HK.nhieu(t * 9, 5) * rung * 1.5 * u + 'px,' + HK.nhieu(t * 9, 6) * rung * 1.5 * u + 'px) scale(' + (kieu === 'troi' ? 0.92 + 0.08 * e : 2.2 - 1.2 * e) + ')';
+    tieu.style.opacity = HK.clamp((t - bat) / 0.12, 0, 1);
+    loe.style.opacity = kieu === 'troi' ? 0 : 0.55 * Math.exp(-8 * Math.max(0, t - t0)) * (t >= t0 ? 1 : 0);
+    phu.forEach(function (s, j) { var e2 = HK.p(t, bat + 0.5 + j * 0.05, 0.6, 'nhan-manh-vao'); s.style.transform = 'translateY(' + (1 - e2) * 150 + '%)'; });
+    khoi.style.opacity = 1 - HK.p(t, giay - 0.5, 0.5, 'nhan-manh-ra');
+  });
+})();
+</script></body></html>

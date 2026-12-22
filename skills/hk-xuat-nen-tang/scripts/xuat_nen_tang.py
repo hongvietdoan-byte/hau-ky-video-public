@@ -13,6 +13,8 @@ File preset riêng (JSON): {"ten-preset": {"w":..,"h":..,"fps":..,"vcodec":"h264
   "crf":18 | "kbps":..., "muc_tieu_mb":..., "akbps":192, "vung_an_toan":[trai,tren,phai,duoi] (tỉ lệ 0-1)}}
 """
 import argparse, json, os, shutil, subprocess, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hk-chung"))
+import hk_chung as C  # noqa: E402  (thư viện dùng chung: skills/hk-chung)
 
 PRESET = {
     "youtube-1080":   {"w": 1920, "h": 1080, "vcodec": "h264", "crf": 17, "akbps": 320},
@@ -34,16 +36,12 @@ PRESET = {
 
 
 def can(ten):
-    if not shutil.which(ten):
-        sys.exit(f"Không thấy {ten}. Cài ffmpeg trước (Windows: winget install -e --id Gyan.FFmpeg | macOS: brew install ffmpeg | Ubuntu: sudo apt install ffmpeg).")
+    C.can(ten)
 
 
 def probe(f):
-    d = json.loads(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries",
-        "stream=codec_type,width,height,r_frame_rate:format=duration", "-of", "json", f]))
-    v = next(s for s in d["streams"] if s["codec_type"] == "video")
-    co_tieng = any(s["codec_type"] == "audio" for s in d["streams"])
-    return v["width"], v["height"], v["r_frame_rate"], float(d["format"]["duration"]), co_tieng
+    i = C.thong_tin(f)
+    return i["rong"], i["cao"], i["r_frame_rate"], i["dai"], i["co_tieng"]
 
 
 def bo_loc_khung(sw, sh, w, h, khung, tam_x, tam_y):

@@ -1,13 +1,13 @@
 ---
 name: hk-cat-ghep
-description: Cắt ghép video tự động từ danh sách cắt JSON — rough cut từ nhiều clip khác kích thước/fps, chuyển cảnh (cắt thẳng, hoà tan, qua đen, chớp trắng, trượt, zoom), đổi tốc độ, cắt bỏ khoảng lặng (jump cut cho phỏng vấn/vlog), dò nhịp nhạc và đặt điểm cắt trúng beat, xuất EDL khi cần mở lại trong DaVinci. Dùng khi người dùng nhắc cắt, ghép, dựng thô, rough cut, nối clip, chuyển cảnh, cắt theo nhạc/beat, bỏ khoảng lặng, jump cut, tua nhanh/chậm, hoặc sau khi đã lọc source.
+description: Cắt ghép từ danh sách cắt JSON: nhiều clip khác cỡ, chuyển cảnh, đổi tốc độ, bỏ khoảng lặng, cắt theo beat, sửa clip nào chỉ dựng lại đoạn đó, xuất EDL. Dùng khi nhắc cắt, ghép, dựng thô, rough cut, nối clip, chuyển cảnh, cắt theo nhạc, jump cut.
 ---
 
 # Cắt ghép
 
 ## Chuẩn bị
 
-Cần ffmpeg/ffprobe, Python 3.9+; lệnh `beat` cần thêm numpy. Kiểm: `ffmpeg -version`. Thiếu thì **hỏi người dùng** rồi cài: Windows `winget install -e --id Gyan.FFmpeg` (+ `py -m pip install --user numpy`); macOS `brew install ffmpeg`; Ubuntu `sudo apt install ffmpeg python3-numpy`. Đường dẫn `scripts/...` tính từ thư mục skill này.
+Cần ffmpeg và Python 3.9+ (kiểm, cài bằng skill hk-moi-truong; chỉ cài khi người dùng đồng ý). Đường dẫn `scripts/...` tính từ thư mục skill này; Windows chạy `py -X utf8 scripts\...`. Gói riêng của skill này và lệnh cài: `references/chuan-bi.md`.
 
 ## 1. Danh sách cắt là nguồn sự thật
 
@@ -32,21 +32,16 @@ python scripts/cat_ghep.py beat nhac.wav --ra beat.json                 # dò nh
 python scripts/cat_ghep.py khop-beat ds.json beat.json --ra ds_beat.json # dời điểm cắt trúng nhịp
 python scripts/cat_ghep.py edl ds.json --ra ban.edl --fps 30            # tuỳ chọn, mở trong NLE
 ```
+- Mỗi đoạn đã xử lý (cắt, đổi cỡ, LUT, tốc độ) được lưu ở `.cat_tam/` cạnh ds.json, và bước nối cũng làm theo đoạn: thân mỗi clip và mỗi chuyển cảnh là một đoạn H.264 riêng (`.cat_tam/noi/`), ghép lại không mã hoá lại, tiếng làm một lượt. Sửa hay thay một clip thì chỉ clip đó, thân của nó và chuyển cảnh kề nó làm lại (thử: video 5 clip sửa 1 clip mất 9 giây thay vì 27 giây làm lại từ đầu, ra giống hệt dựng lại từ đầu). Mỗi đoạn và cả video được đếm khung. `--ca-moi` làm lại tất cả. Thư mục `.cat_tam/` xoá được bất cứ lúc nào, nhưng hỏi người dùng trước.
+- Phim AI: `phim_ai.py ghep` của skill hk-phim-ai tự viết ds.json từ sổ take; thay bản nháp bằng bản cao chỉ xử lý lại đúng shot đó.
 - Clip khác kích thước/fps được đưa về chung (giữ tỉ lệ, viền đen nếu lệch). Clip không tiếng được chèn im lặng nên ghép không lỗi.
-- Có chuyển cảnh: thời lượng tổng ngắn đi bằng tổng `dai_chuyen`.
+- Có chuyển cảnh: thời lượng tổng ngắn đi bằng tổng `dai_chuyen`. Đoạn `cat` là cắt thẳng, không hoà khung.
 - Mỗi đoạn được làm tròn theo khung; bản dựng ra có hình và tiếng dài bằng nhau (lệch < 1 khung), qua được cổng soát.
 - `khoang-lang`: `--nguong -35` (dB, phòng ồn thì nâng lên -30), `--toi-thieu 0.35` (khoảng lặng ngắn nhất bị cắt), `--dem 0.08` (chừa hơi thở). Nghe lại chỗ nối; cắt quá sát nghe "giật".
 - `beat`: dò onset từ phổ (không cần mô hình AI), báo BPM ước lượng. `--nhay` cao = ít mốc hơn. `khop-beat` dời điểm **ra** của từng đoạn sao cho chỗ nối rơi trúng beat: cắt thẳng thì khung đầu của đoạn sau trúng beat, có chuyển cảnh thì **giữa** chuyển cảnh trúng beat. Đoạn mà `ra` vượt độ dài clip thì bị giữ ở cuối clip và có cảnh báo — xem cảnh báo, đổi `vao` hoặc chọn clip dài hơn.
 
-## 3. Nguyên tắc nhịp
+## Đọc thêm khi cần
 
-- Cắt trúng kick/snare hoặc ngay trước beat 1 khung; không cắt giữa câu thoại.
-- Nhịp nhanh dần về cao trào; đoạn cảm xúc giữ lâu hơn.
-- Chuyển cảnh mềm (`mo`) cho đổi thời gian/không gian; cắt thẳng cho hành động; chớp trắng/zoom tiết chế (≤ 1 lần mỗi 5–10 s).
-- Highlight: bắt đầu bằng pha mạnh nhất, kết bằng pha đẹp thứ hai.
-- Sau render: dùng ảnh lưới / gói duyệt để soát trước khi gửi.
-
-## 4. Kết hợp
-
-- Chọn đoạn từ bảng lọc source / tìm theo lời → ds.json.
-- Âm thanh (nhạc nền, ducking, SFX ở điểm cắt), chữ, phụ đề, màu: làm sau khi khoá nhịp, trên bản đã ghép.
+Chi tiết nằm trong `references/` của skill này; chỉ mở file của phần đang làm:
+- 3. Nguyên tắc nhịp: `references/3-nguyen-tac-nhip.md`
+- 4. Kết hợp: `references/4-ket-hop.md`

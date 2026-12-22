@@ -1,0 +1,4 @@
+# Chữ kiểu web trong canh.json (motion_web.py)
+
+`python scripts/motion_web.py kiem` cho biết máy có dùng được không. Có thì dựng `python scripts/motion_web.py dung canh.json --ra video.mp4` (hoặc `motion.py dung ... --may web`). Cùng file JSON, mọi chuyển động và thời gian vẫn do máy Python tính; trình duyệt chỉ vẽ: chữ `kieu_web` (neon, kim loại, vàng, lửa, kẹo, 3D, kính, viền nét), lớp `lottie`, lớp `shader`. Máy web lỗi hoặc chưa cài thì tự dựng lại bằng máy Python (bỏ lottie/shader, chữ web vẽ gần giống) và báo rõ. Thư viện: Playwright (Apache-2.0), Chromium (BSD), lottie-web (MIT, kèm sẵn trong `assets/web/`). Không dùng GSAP hay Remotion vì giấy phép không mở hoàn toàn. Máy web cũng dựng theo từng cảnh như máy Python: khung Lottie và shader đã vẽ được lưu ở `.motion_tam/<tên>_web_*/`, cảnh không đổi được lấy lại; `--canh 3`, `--ca-video` dùng như motion.py.
+

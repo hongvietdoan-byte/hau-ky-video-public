@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="hau-ky-video" content="mau:lottie">
+<link rel="stylesheet" href="hk_tai_nguyen/hk_font.css"><link rel="stylesheet" href="hk_tai_nguyen/hk_web.css">
+<style>
+#lot { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+#tieu { position: absolute; left: 6%; right: 6%; bottom: 12%; text-align: center; font-size: calc(var(--u) * 7); }
+body.trong, body.trong .hk-nen { background: #000; }
+</style></head><body>
+<div class="hk-nen" id="nen"></div><div id="lot"></div><div id="tieu" class="hk-tieu-de"></div>
+<script>window.HK_DU_LIEU=/*__DU_LIEU__*/{};window.HK_CHU_DE=/*__CHU_DE__*/{};window.HK_FONT=/*__FONT__*/[];</script>
+<script src="hk_tai_nguyen/lottie.min.js"></script>
+<script src="hk_tai_nguyen/hk_web.js"></script>
+<script>
+/* Lottie: mỗi khung video gọi goToAndStop đúng khung hoạt hoạ (không phát theo đồng hồ thật). lottie-web: giấy phép MIT. */
+(function () {
+  var D = HK.du_lieu, L = window.HK_LOTTIE, giay = D.giay || 3;
+  if (D.nen === 'trong') document.body.className = 'trong';
+  var tieu = HK.tachChu(document.getElementById('tieu'), D.tieu_de || '', 'tu');
+  var hop = document.getElementById('lot');
+  var an = lottie.loadAnimation({ container: hop, renderer: 'svg', loop: false, autoplay: false, animationData: L,
+    rendererSettings: { preserveAspectRatio: 'xMidYMid meet' } });
+  HK.cho(new Promise(function (ok) { if (an.isLoaded) ok(); else { an.addEventListener('DOMLoaded', ok); setTimeout(ok, 3000); } }));
+  var fr = L.fr || 30, ip = L.ip || 0, op = L.op || fr * giay, tong = op - ip, ty = (L.w || 1) / (L.h || 1);
+  HK.ve(function (t, W, H) {
+    var c = Math.min(W, H) * (D.co || 70) / 100, w = ty >= 1 ? c : c * ty, h = ty >= 1 ? c / ty : c;
+    hop.style.width = w + 'px'; hop.style.height = h + 'px';
+    var k = t * fr; k = D.lap ? (k % tong) : Math.min(k, tong - 0.001);
+    an.goToAndStop(ip + k, true);
+    tieu.forEach(function (s, j) { var e = HK.p(t, 0.3 + j * 0.06, 0.7, 'nhan-manh-vao'); s.style.transform = 'translateY(' + (1 - e) * 150 + '%)';
+      s.style.opacity = 1 - HK.p(t, giay - 0.5, 0.5, 'nhan-manh-ra'); });
+  });
+})();
+</script></body></html>

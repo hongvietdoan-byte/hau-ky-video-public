@@ -1,13 +1,15 @@
 ---
 name: hk-xuat-file-qc
-description: Xuất file master và tự soát chất lượng trước khi gửi người dùng — cổng soát tự động (kích thước, fps, lệch tiếng-hình, loudness, true peak, khoảng lặng, khung đen, khung đứng, dung lượng) ra báo cáo + ảnh lưới; ProRes 4444 có kênh trong suốt (alpha) cho chuyển cảnh/stinger/overlay, đo alpha từng khung, nối đuôi trong suốt không nén lại, soát lossless bằng framemd5. Dùng khi người dùng nhắc xuất file, render, master, ProRes, MOV, alpha, nền trong suốt, "nền vẫn đen", stinger, soát/QC, kiểm lỗi kỹ thuật, hoặc trước khi gửi bất kỳ bản nào.
+description: Xuất master và tự soát trước khi gửi: kích thước, fps, lệch tiếng hình, loudness, khung đen, khung đứng; ProRes 4444 nền trong suốt, soát alpha. Dùng khi nhắc xuất file, render, master, ProRes, alpha, nền trong suốt, soát lỗi kỹ thuật, trước khi gửi bản nào.
 ---
 
 # Xuất file & soát chất lượng
 
 ## Chuẩn bị
 
-Cần ffmpeg/ffprobe; `cong_soat.py` và `soat_alpha.py` cần thêm numpy. Kiểm: `ffmpeg -version`, `python -c "import numpy"`. Thiếu thì **hỏi người dùng** rồi cài (Windows `winget install -e --id Gyan.FFmpeg`, `py -m pip install --user numpy`; macOS `brew install ffmpeg`; Ubuntu `sudo apt install ffmpeg python3-numpy`). Đường dẫn `scripts/...` tính từ thư mục skill này. Bản cho từng nền tảng (9:16, 1:1, 4K…): skill hk-xuat-nen-tang nếu có.
+Cần ffmpeg và Python 3.9+ (kiểm, cài bằng skill hk-moi-truong; chỉ cài khi người dùng đồng ý). Đường dẫn `scripts/...` tính từ thư mục skill này; Windows chạy `py -X utf8 scripts\...`. Gói riêng của skill này và lệnh cài: `references/chuan-bi.md`.
+
+Soát từ 3 bản xuất trở lên: giao tác tử phụ `hk-soat-ban-xuat`, chỉ nhận danh sách lỗi gọn.
 
 ## Cổng soát tự động — chạy trước MỌI lần gửi
 
@@ -43,19 +45,8 @@ python scripts/soat_alpha.py ra_alpha.mov --cuoi 2 --anh soat.png
 ```
 In min/max alpha và % điểm trong suốt mỗi khung, thời lượng trong suốt cuối clip, cảnh báo nếu < 0,5 s; `--anh` ghép khung lên nền xanh lá (xanh = trong suốt).
 
-## Nối đuôi trong suốt (không nén lại hình)
+## Đọc thêm khi cần
 
-```
-python scripts/them_duoi_trong_suot.py ban_alpha.mov ban_alpha_duoi.mov --duoi 1.5 --cat-tu 88.0 --ra-ngan chuyen_canh.mov
-```
-Hình cũ copy nguyên (concat demuxer), đuôi `color=black@0` ProRes 4444; tiếng fade-out ngắn ở điểm hết hình cũ, đệm im lặng tới hết đuôi; `--ra-ngan` cắt riêng đoạn chuyển cảnh làm stinger. Soát lossless:
-```
-ffmpeg -i cu.mov -map 0:v -f framemd5 a.md5
-ffmpeg -i moi.mov -map 0:v -frames:v <N> -f framemd5 b.md5
-```
-
-## Đặt file alpha khi dùng
-
-- **Phần mềm dựng (DaVinci Resolve, CapCut bản máy tính...)**: file alpha ở track TRÊN, cảnh sau ở track DƯỚI và bắt đầu trước khi chuyển cảnh mở ra. Trình phát thường (VLC, Windows) hiện nền đen chỗ trong suốt — không phải lỗi.
-- **vMix / OBS**: thêm làm Stinger, đặt Transition Point ≈ lúc khung che kín màn hình (đo trên ảnh lưới).
-- Gửi kèm ảnh nền xanh từ `soat_alpha.py --anh` để người dùng thấy ngay phần trong suốt.
+Chi tiết nằm trong `references/` của skill này; chỉ mở file của phần đang làm:
+- Nối đuôi trong suốt (không nén lại hình): `references/noi-duoi-trong-suot-khong-nen-lai-hinh.md`
+- Đặt file alpha khi dùng: `references/dat-file-alpha-khi-dung.md`

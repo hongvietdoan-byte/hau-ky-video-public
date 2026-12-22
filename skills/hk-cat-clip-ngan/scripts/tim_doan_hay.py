@@ -16,6 +16,8 @@ Hai lệnh:
 Cần ffmpeg/ffprobe + numpy.
 """
 import argparse, json, os, re, shutil, subprocess, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hk-chung"))
+import hk_chung as C  # noqa: E402  (thư viện dùng chung: skills/hk-chung)
 
 try:
     import numpy as np
@@ -27,17 +29,12 @@ TRONG_SO = {"hook": 0.30, "tron_y": 0.25, "cam_xuc": 0.20, "gia_tri": 0.15, "ket
 
 
 def can():
-    for t in ("ffmpeg", "ffprobe"):
-        if not shutil.which(t):
-            sys.exit("Không thấy ffmpeg/ffprobe. Hỏi người dùng rồi cài: Windows `winget install -e --id Gyan.FFmpeg` | "
-                     "macOS `brew install ffmpeg` | Ubuntu `sudo apt install ffmpeg`.")
+    C.can()
 
 
 def probe(f):
-    d = json.loads(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries",
-        "stream=codec_type,width,height:format=duration", "-of", "json", f]))
-    v = next(s for s in d["streams"] if s["codec_type"] == "video")
-    return v["width"], v["height"], float(d["format"]["duration"]), any(s["codec_type"] == "audio" for s in d["streams"])
+    i = C.thong_tin(f)
+    return i["rong"], i["cao"], i["dai"], i["co_tieng"]
 
 
 def chuan(x):

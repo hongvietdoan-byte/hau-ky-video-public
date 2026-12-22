@@ -24,6 +24,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hk-chung"))
+import hk_chung as C  # noqa: E402  (thư viện dùng chung: skills/hk-chung)
 
 try:
     import numpy as np
@@ -396,6 +398,7 @@ def anh_xem_truoc(video, ra_anh, moc, hop=None, rong=360):
                   "-vf", ",".join(vf), os.path.join(tam, f"k{i:02d}.png")])
         chay(["ffmpeg", "-y", "-v", "error", "-i", os.path.join(tam, "k%02d.png"),
               "-vf", f"tile={min(6, len(moc))}x1:padding=6:color=white", "-frames:v", "1", ra_anh])
+        C.ban_nho(ra_anh)
     finally:
         shutil.rmtree(tam, ignore_errors=True)
 

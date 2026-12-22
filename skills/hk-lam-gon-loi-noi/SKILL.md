@@ -1,13 +1,13 @@
 ---
 name: hk-lam-gon-loi-noi
-description: Làm gọn video nói chuyện trước máy (talking head, review, vlog, podcast, livestream tâm sự, video KOL) — tự cắt tiếng đệm tiếng Việt (ờ, à, ừm, ừ...), chữ lặp ("mình là mình là"), khoảng lặng dài, câu nói hỏng và câu nói lại nhiều lần (giữ lần nói sạch cuối cùng), rồi zoom nhấn để che vết cắt nhảy hình và nhấn ý quan trọng. Xuất kèm file lời đã dời mốc để làm phụ đề. Luôn lập kế hoạch cắt (bảng + ảnh vết cắt) để người dùng duyệt trước khi dựng. Dùng khi người dùng nói cắt ờ à, bỏ khoảng lặng, jump cut, cắt chỗ nói vấp, chọn take, làm gọn lời nói, rút ngắn video nói, zoom nhấn, punch in.
+description: Làm gọn video nói chuyện: cắt ờ à ừm, chữ lặp, lặng dài, câu nói hỏng; giữ take sạch; zoom nhấn che vết cắt; kế hoạch cắt để duyệt trước. Dùng khi nói cắt ờ à, bỏ lặng, jump cut, chọn take, rút gọn video nói, zoom nhấn.
 ---
 
 # Làm gọn video nói chuyện
 
 ## Chuẩn bị
 
-Cần ffmpeg/ffprobe, Python 3.9+, numpy; chép lời cần faster-whisper. Thiếu thì **hỏi người dùng** rồi cài: Windows `winget install -e --id Gyan.FFmpeg` + `py -m pip install --user numpy faster-whisper`; macOS `brew install ffmpeg` + `python3 -m pip install numpy faster-whisper`; Ubuntu `sudo apt install ffmpeg python3-numpy` + pip. Lần đầu Whisper tải mô hình (~0,5 GB với `small`). Windows: `py -X utf8 scripts\lam_gon.py ...`.
+Cần ffmpeg và Python 3.9+ (kiểm, cài bằng skill hk-moi-truong; chỉ cài khi người dùng đồng ý). Đường dẫn `scripts/...` tính từ thư mục skill này; Windows chạy `py -X utf8 scripts\...`. Gói riêng của skill này và lệnh cài: `references/chuan-bi.md`.
 
 ## Quy trình
 
@@ -15,7 +15,7 @@ Cần ffmpeg/ffprobe, Python 3.9+, numpy; chép lời cần faster-whisper. Thi�
    ```
    python scripts/lam_gon.py chep video.mp4            # -> video_chu.json
    ```
-   Đã có `_chu.json` từ skill phụ đề thì dùng luôn.
+   Đã có `_chu.json` từ skill phụ đề thì dùng luôn. Xem, sửa lời theo câu bằng `hk-phu-de/scripts/loi_chep.py van|sua` (đừng mở cả file).
 2. **Tìm câu nói hỏng, nói lại**:
    ```
    python scripts/lam_gon.py chon-take video_chu.json   # -> video_take.json
@@ -43,8 +43,7 @@ Cần ffmpeg/ffprobe, Python 3.9+, numpy; chép lời cần faster-whisper. Thi�
 5. **Phụ đề**: dùng `video_gon_chu.json` với skill phụ đề nếu có. Đổi khung dọc thì đổi khung trước, phụ đề sau. Kiểu phụ đề đặt giữa khung dễ che mặt người nói: thêm `--vi-tri duoi`.
 6. **Soát**: xem 3–4 chỗ cắt trong `_cat.json` (mở video ở đúng giây mới), nghe có bị mất chữ đầu/cuối, hụt hơi giữa câu không. Bị cụt chữ: tăng `--giu-nghi` hoặc sửa mốc trong `_chu.json` rồi cắt lại.
 
-## Ghi chú
+## Đọc thêm khi cần
 
-- Từ "à", "ừ" chỉ bị cắt khi đứng riêng (có ngừng trước và sau); "vậy à?" giữ nguyên. Từ láy ("từ từ", "luôn luôn") không bị coi là lặp: chỉ cụm 2–4 chữ lặp liền nhau mới bị cắt.
-- Cắt dựa vào mốc từng chữ: Whisper đặt mốc lệch thì vết cắt lệch theo. Video quan trọng thì chạy `--chi-xem` và nghe lại các chỗ cắt trước khi giao.
-- Âm thanh mỗi vết cắt có fade 8–12 ms để không lụp bụp. Có nhạc nền liền mạch thì nên cắt bản chỉ có giọng rồi trộn nhạc sau.
+Chi tiết nằm trong `references/` của skill này; chỉ mở file của phần đang làm:
+- Ghi chú: `references/ghi-chu.md`

@@ -14,6 +14,8 @@ Cần ffmpeg/ffprobe + numpy.
 Giới hạn: không đọc được chữ trong video (Claude đọc bằng mắt từ ảnh lưới); không tách được nhạc khỏi lời.
 """
 import argparse, json, os, re, shutil, subprocess, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hk-chung"))
+import hk_chung as C  # noqa: E402  (thư viện dùng chung: skills/hk-chung)
 
 try:
     import numpy as np
@@ -28,12 +30,8 @@ PW, PH = 96, 54  # khung thu nhỏ để phân tích
 
 
 def probe(f):
-    d = json.loads(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries",
-        "stream=codec_type,width,height,r_frame_rate:format=duration", "-of", "json", f]))
-    v = next(s for s in d["streams"] if s["codec_type"] == "video")
-    a, b = v["r_frame_rate"].split("/")
-    fps = float(a) / float(b or 1)
-    return v["width"], v["height"], fps, float(d["format"]["duration"]), any(s["codec_type"] == "audio" for s in d["streams"])
+    i = C.thong_tin(f)
+    return i["rong"], i["cao"], i["fps"], i["dai"], i["co_tieng"]
 
 
 def doc_khung(f, fps, w=PW, h=PH, mau=False):
@@ -277,6 +275,7 @@ def main():
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", "1", "-start_number", "1", "-i",
                         os.path.join(thu_muc_khung, "shot%03d.jpg"), "-vf",
                         f"scale=320:-2,pad=iw+8:ih+8:4:4:black,tile={cot}x{hang}", "-frames:v", "1", luoi])
+        C.ban_nho(luoi)
     n_cat = len(shot) - 1
     print(f"-> {a.ra}: {len(shot)} shot, dài TB {ct['nhip']['dai_tb']}s, cắt/10s (3s đầu {ct['nhip']['cat_moi_10s']['3s_dau']}, "
           f"giữa {ct['nhip']['cat_moi_10s']['giua']}, cuối {ct['nhip']['cat_moi_10s']['cuoi']}), "

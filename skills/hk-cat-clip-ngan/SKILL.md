@@ -1,21 +1,13 @@
 ---
 name: hk-cat-clip-ngan
-description: Tự cắt clip ngắn MXH từ video dài — livestream, gameplay, trận đấu, podcast, vlog, phỏng vấn. Quét tiếng to/hét/reo, chuyển động, đổi cảnh, sự kiện trong một vùng màn hình (kill feed, bảng điểm, thông báo hạ gục, donate) và mật độ lời nói để đề xuất đoạn hay; Claude chấm điểm hook theo lời thoại (hook 3 giây đầu, trọn ý, cảm xúc, giá trị, kết), xếp hạng, rồi cắt ra clip có chữ hook, đổi 9:16, chuẩn loudness. Dùng khi người dùng nói cắt clip ngắn, cắt highlight, lấy pha hay, clip TikTok/Shorts/Reels từ live/video dài, "tìm đoạn viral", "cắt mấy pha kill", repurpose video dài.
+description: Cắt clip ngắn MXH từ video dài (live, gameplay, podcast): tìm đoạn hay theo tiếng, chuyển động, sự kiện màn hình, lời; chấm hook; cắt kèm chữ hook, đổi 9:16. Dùng khi nói cắt clip ngắn, highlight, pha hay, clip TikTok Shorts từ live, tìm đoạn viral.
 ---
 
 # Cắt clip ngắn từ video dài
 
 ## Chuẩn bị
 
-Cần ffmpeg/ffprobe (có libass để đóng chữ), Python 3.9+, numpy. Có lời thoại thì nên có file lời từng chữ (Whisper, vd từ skill phụ đề; hoặc `faster-whisper` trực tiếp). Thiếu thì **hỏi người dùng** rồi cài: Windows `winget install -e --id Gyan.FFmpeg` + `py -m pip install --user numpy faster-whisper`; macOS `brew install ffmpeg` + `python3 -m pip install numpy faster-whisper`; Ubuntu `sudo apt install ffmpeg python3-numpy`. Windows: `py -X utf8 scripts\...`. Đường dẫn `scripts/...` tính từ thư mục skill này.
-
-Không có skill phụ đề mà cần lời: chép lời từng chữ bằng faster-whisper rồi ghi `[{"w": chữ, "s": giây_bắt_đầu, "e": giây_kết_thúc}, ...]`:
-```python
-from faster_whisper import WhisperModel
-m = WhisperModel("small", device="auto", compute_type="int8")
-segs, _ = m.transcribe("live.mp4", language="vi", word_timestamps=True)
-tu = [{"w": w.word.strip(), "s": w.start, "e": w.end} for s in segs for w in s.words]
-```
+Cần ffmpeg và Python 3.9+ (kiểm, cài bằng skill hk-moi-truong; chỉ cài khi người dùng đồng ý). Đường dẫn `scripts/...` tính từ thư mục skill này; Windows chạy `py -X utf8 scripts\...`. Gói riêng của skill này và lệnh cài: `references/chuan-bi.md`.
 
 ## Quy trình
 
@@ -46,9 +38,7 @@ tu = [{"w": w.word.strip(), "s": w.start, "e": w.end} for s in segs for w in s.w
    Mỗi clip: `.mp4` (-14 LUFS, chữ hook 3 s đầu) + `_chu.json` lời riêng của clip (mốc đã dời về 0) để làm phụ đề. `--doc cat` cắt giữa theo `--tam-x`; `--doc mo` giữ cả khung trên nền mờ. Muốn khung bám người/vật hoặc chia đôi gameplay + facecam: dùng skill đổi khung dọc nếu có.
 7. Phụ đề, SFX, màu: làm tiếp bằng các skill tương ứng nếu có. Trước khi giao, xem lại 1–2 khung đầu mỗi clip.
 
-## Ghi chú
+## Đọc thêm khi cần
 
-- Điểm tín hiệu chỉ đo "có chuyện xảy ra" (to, động, sự kiện); hay hay không do lời và hình — vì vậy Claude luôn chấm bước 3, kể cả clip game (xem ảnh nếu không có lời).
-- Livestream dài nhiều giờ: quét được nhưng chậm (đọc hình 4 khung/giây). Có thể cắt video thành từng giờ rồi quét từng phần.
-- Cùng một buổi live, tiếng to nhỏ khác nhau theo đoạn: script so độ to với 60 giây xung quanh nên vẫn bắt được pha hét giữa đoạn ồn.
-- Không có kill feed rõ (game khác, góc máy khác): bỏ `--vung-su-kien`, dựa vào tiếng và chuyển động.
+Chi tiết nằm trong `references/` của skill này; chỉ mở file của phần đang làm:
+- Ghi chú: `references/ghi-chu.md`

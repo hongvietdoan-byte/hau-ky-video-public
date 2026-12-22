@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="hau-ky-video" content="mau:shader">
+<link rel="stylesheet" href="hk_tai_nguyen/hk_font.css"><link rel="stylesheet" href="hk_tai_nguyen/hk_web.css">
+<style>
+#cv { position: absolute; inset: 0; width: 100%; height: 100%; }
+#toi { position: absolute; inset: 0; background: radial-gradient(70% 45% at 50% 50%, #00000073, transparent 75%); } /* làm tối sau chữ cho dễ đọc */
+#khoi { position: absolute; left: 7%; right: 7%; top: 50%; transform: translateY(-50%); text-align: center; }
+#tieu { font-size: calc(var(--u) * 11); text-shadow: 0 calc(var(--u) * .6) calc(var(--u) * 3) #0008; }
+#phu { margin-top: calc(var(--u) * 2.5); font-size: calc(var(--u) * 4); opacity: .9; }
+</style></head><body>
+<canvas id="cv"></canvas><div id="toi"></div>
+<div id="khoi"><div id="tieu" class="hk-tieu-de"></div><div id="phu" class="hk-nhan-chu"></div></div>
+<script>window.HK_DU_LIEU=/*__DU_LIEU__*/{};window.HK_CHU_DE=/*__CHU_DE__*/{};window.HK_FONT=/*__FONT__*/[];</script>
+<script src="hk_tai_nguyen/hk_web.js"></script>
+<script>
+/* Shader: nền động vẽ bằng WebGL, mã shader tự viết trong bộ (giống lớp shader của motion_web.py). Màu lấy từ chủ đề. */
+(function () {
+  var D = HK.du_lieu, giay = D.giay || 6, ma = window.HK_SHADER;
+  var cv = document.getElementById('cv'), gl = cv.getContext('webgl', { preserveDrawingBuffer: true, antialias: false });
+  var tieu = HK.tachChu(document.getElementById('tieu'), D.tieu_de || '', 'tu');
+  var phu = HK.tachChu(document.getElementById('phu'), D.phu_de || '', 'tu');
+  function rgb(c) { c = (c || '#ffffff').trim().replace('#', ''); if (c.length === 3) c = c.replace(/(.)/g, '$1$1');
+    return [parseInt(c.slice(0, 2), 16) / 255, parseInt(c.slice(2, 4), 16) / 255, parseInt(c.slice(4, 6), 16) / 255]; }
+  var cs = getComputedStyle(document.documentElement), c1 = rgb(cs.getPropertyValue('--nhan')), c2 = rgb(cs.getPropertyValue('--nen-2'));
+  var ut = null, ur = null;
+  if (gl) {
+    var sh = function (k, src) { var o = gl.createShader(k); gl.shaderSource(o, src); gl.compileShader(o);
+      if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+    var pr = gl.createProgram();
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.0,1.0);}'));
+    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision highp float;uniform float u_t;uniform vec2 u_res;uniform vec3 u_c1;uniform vec3 u_c2;'
+      + 'void main(){vec2 uv=gl_FragCoord.xy/u_res;uv.y=1.0-uv.y;' + ma + 'gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);}'));
+    gl.linkProgram(pr); gl.useProgram(pr);
+    var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    var a = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    gl.uniform3fv(gl.getUniformLocation(pr, 'u_c1'), c1); gl.uniform3fv(gl.getUniformLocation(pr, 'u_c2'), c2);
+    ut = gl.getUniformLocation(pr, 'u_t'); ur = gl.getUniformLocation(pr, 'u_res');
+  }
+  HK.ve(function (t, W, H) {
+    if (gl) { if (cv.width !== W) { cv.width = W; cv.height = H; } gl.viewport(0, 0, W, H); gl.uniform2f(ur, W, H); gl.uniform1f(ut, t);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.finish(); }
+    var ra = HK.p(t, giay - 0.6, 0.6, 'nhan-manh-ra');
+    tieu.forEach(function (s, j) { var e = HK.p(t, 0.4 + j * 0.08, 0.8, 'nhan-manh-vao'); s.style.transform = 'translateY(' + ((1 - e) * 150 - ra * 40) + '%)'; s.style.opacity = 1 - ra; });
+    phu.forEach(function (s, j) { var e = HK.p(t, 0.9 + j * 0.05, 0.7, 'nhan-manh-vao'); s.style.transform = 'translateY(' + (1 - e) * 150 + '%)'; s.style.opacity = 1 - ra; });
+  });
+})();
+</script></body></html>

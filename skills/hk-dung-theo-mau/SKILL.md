@@ -1,6 +1,6 @@
 ---
 name: hk-dung-theo-mau
-description: Dựng video theo một clip mẫu — đọc clip đang hot người dùng đưa (TikTok/Reels/Shorts/trailer) thành công thức dựng (nhịp cắt từng shot, mật độ cắt 3 giây đầu/giữa/cuối, chớp trắng/đen, hoà tan, zoom trong shot, cắt trúng beat, BPM, loudness, tông màu, kiểu chữ), rồi áp công thức đó lên footage và nhạc mới để ra bản dựng cùng nhịp, cùng cảm giác. Dùng khi người dùng nói "edit giống clip này", "làm theo mẫu", "bắt trend", "cùng nhịp với video kia", "template clip", "copy style", đưa link/file clip tham khảo kèm footage của họ, hoặc muốn làm hàng loạt clip cùng một khuôn.
+description: Đọc một clip mẫu thành công thức dựng (nhịp cắt từng shot, chớp, zoom, beat, BPM, tông màu, kiểu chữ) rồi áp lên footage và nhạc mới. Dùng khi nói edit giống clip này, làm theo mẫu, bắt trend, cùng nhịp với video kia, copy style.
 ---
 
 # Dựng theo clip mẫu
@@ -9,11 +9,12 @@ description: Dựng video theo một clip mẫu — đọc clip đang hot ngư�
 
 ## Chuẩn bị
 
-Cần ffmpeg/ffprobe (có libass để đóng chữ), Python 3.9+, numpy. Kiểm: `ffmpeg -version`, `python -c "import numpy"`. Thiếu thì **hỏi người dùng** rồi cài: Windows `winget install -e --id Gyan.FFmpeg` + `py -m pip install --user numpy`; macOS `brew install ffmpeg` + `python3 -m pip install numpy`; Ubuntu `sudo apt install ffmpeg python3-numpy`. Windows: chạy `py -X utf8 scripts\...` để in tiếng Việt đúng. Đường dẫn `scripts/...` tính từ thư mục skill này.
-
-Clip mẫu: người dùng tự tải về máy (file .mp4). Không tự tải từ nền tảng thay họ. Clip mẫu càng gốc (không quay màn hình, không chèn khung) thì đọc càng đúng.
+Cần ffmpeg và Python 3.9+ (kiểm, cài bằng skill hk-moi-truong; chỉ cài khi người dùng đồng ý). Đường dẫn `scripts/...` tính từ thư mục skill này; Windows chạy `py -X utf8 scripts\...`. Gói riêng của skill này và lệnh cài: `references/chuan-bi.md`.
 
 ## Quy trình
+
+Clip mẫu dài hoặc nhiều clip: giao tác tử phụ `hk-doc-mau` đọc và trả công thức gọn (giữ ngữ cảnh phiên chính).
+
 
 1. **Đọc mẫu**
    ```
@@ -38,27 +39,12 @@ Clip mẫu: người dùng tự tải về máy (file .mp4). Không tự tải t
 6. **So với mẫu**: đọc `ban_v1_bao_cao.json` (số shot, độ dài TB, tỉ lệ cắt trúng beat của bản mới so với mẫu). Muốn chắc: chạy lại `phan_tich_mau.py` trên bản dựng và so hai công thức. Xem ảnh lưới của bản dựng trước khi gửi người dùng.
 7. **Sửa theo góp ý**: sửa `cong_thuc.json` (độ dài shot, zoom, chớp) hoặc `ban_v1_ds.json` (đoạn footage) rồi chạy lại. `ban_v1_ds.json` cùng định dạng danh sách cắt của hk-cat-ghep nếu có skill đó.
 
-## Công thức (cong_thuc.json) — các mục chính
-
-| Mục | Ý nghĩa |
-|---|---|
-| `nhip.ti_le_do_dai`, `shot[].dai` | độ dài từng shot |
-| `nhip.cat_moi_10s` | mật độ cắt 3 giây đầu / giữa / cuối — hook thường cắt dày nhất |
-| `nhip.cat_trung_beat` | tỉ lệ điểm cắt rơi trong ±70 ms quanh beat |
-| `chuyen_canh` | số lần chớp trắng, chớp đen, hoà tan và mốc của từng lần |
-| `shot[].zoom` | >1 zoom vào trong shot, <1 zoom ra; `rung` > 0.6 là shot có rung |
-| `am_thanh` | BPM ước, LUFS |
-| `mau_sac` | độ sáng, tương phản, bão hoà, ấm/lạnh; khung mẫu để khớp màu |
-| `chu` | Claude điền sau khi xem ảnh |
-
-Một công thức tốt dùng lại được cho cả loạt clip: lưu vào `mau/ten_trend.json` của dự án.
-
-## Giới hạn
-
-- Không đọc được chữ trong video bằng script; Claude đọc bằng mắt từ ảnh.
-- Hiệu ứng phức tạp (mask, chữ 3D, chuyển cảnh đặc biệt) chỉ được ghi nhận như một điểm cắt; mô tả lại cho người dùng và làm bằng skill VFX/chữ nếu cần.
-- Hoà tan rất ngắn hoặc cắt trên cảnh tối/động mạnh có thể bị đếm thiếu/thừa; chỉnh `--nguong` (0.2 nhạy hơn, 0.4 chặt hơn) và xem ảnh lưới để kiểm.
-
 ## Bản quyền
 
 Chỉ học nhịp và phong cách. Không dùng lại hình, nhạc, chữ hay logo của clip mẫu trong bản giao. Nhạc dùng cho bản mới phải là nhạc người dùng có quyền dùng hoặc nhạc trong thư viện của nền tảng.
+
+## Đọc thêm khi cần
+
+Chi tiết nằm trong `references/` của skill này; chỉ mở file của phần đang làm:
+- Công thức (cong_thuc.json) — các mục chính: `references/cong-thuc-cong-thuc-json-cac-muc-chinh.md`
+- Giới hạn: `references/gioi-han.md`

@@ -1,6 +1,6 @@
 ---
 name: hk-kich-ban
-description: Biến kịch bản có sẵn thành storyboard có thời lượng cho video motion hoặc video dựng từ ảnh: chia cảnh, tách lời đọc, chữ trên màn hình và mô tả hình; ước thời lượng theo tốc độ đọc tiếng Việt; khớp ranh giới cảnh theo giọng đọc thật (theo chữ chép từng từ, hoặc theo khoảng lặng khi chưa có chữ chép) và theo nhịp nhạc (dò BPM, đặt chuyển cảnh trúng beat). Dùng khi người dùng đưa kịch bản, script, lời thoại, dàn ý video, muốn làm video từ kịch bản, storyboard, phân cảnh, chia cảnh theo voice, khớp cảnh theo nhạc.
+description: Kịch bản thành storyboard có thời lượng: chia cảnh, lời đọc, chữ trên màn hình, mô tả hình; khớp cảnh theo giọng đọc thật và nhịp nhạc. Dùng khi có kịch bản, script, dàn ý, muốn phân cảnh, chia cảnh theo voice hoặc theo nhạc.
 ---
 
 # Kịch bản sang storyboard

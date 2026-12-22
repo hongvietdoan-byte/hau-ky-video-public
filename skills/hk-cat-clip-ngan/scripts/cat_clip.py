@@ -13,23 +13,18 @@
 Cần ffmpeg/ffprobe (libass để đóng chữ).
 """
 import argparse, json, os, re, shutil, subprocess, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hk-chung"))
+import hk_chung as C  # noqa: E402  (thư viện dùng chung: skills/hk-chung)
 
 
 def can():
-    for t in ("ffmpeg", "ffprobe"):
-        if not shutil.which(t):
-            sys.exit("Không thấy ffmpeg/ffprobe. Hỏi người dùng rồi cài: Windows `winget install -e --id Gyan.FFmpeg` | "
-                     "macOS `brew install ffmpeg` | Ubuntu `sudo apt install ffmpeg`.")
+    C.can()
 
 
-def kt(f):
-    o = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
-                                 "-of", "csv=p=0", f], text=True).strip().split(",")
-    return int(o[0]), int(o[1])
+kt = C.kich_thuoc
 
 
-def loc_duong(p):
-    return os.path.abspath(p).replace("\\", "/").replace(":", "\\:")
+loc_duong = C.loc_duong
 
 
 def ghi_hook(p, chu, W, H, font):
@@ -124,8 +119,7 @@ def main():
         chinh_loudness(ten + ".mp4", a.lufs)
         if tu:
             rieng = [{"w": w["w"], "s": round(w["s"] - s, 3), "e": round(w["e"] - s, 3)} for w in tu if s <= w["s"] < e]
-            with open(ten + "_chu.json", "w", encoding="utf-8") as fh:
-                json.dump(rieng, fh, ensure_ascii=False)
+            C.ghi_chu_tung_tu(ten + "_chu.json", rieng)
         print(f"-> {ten}.mp4 ({e - s:.1f}s{', 9:16 ' + a.doc if a.doc else ''}{', hook: ' + hook if hook else ''})"
               f"{' + lời ' + ten + '_chu.json' if tu else ''}")
 

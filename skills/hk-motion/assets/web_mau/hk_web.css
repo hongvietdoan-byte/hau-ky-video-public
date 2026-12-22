@@ -1,0 +1,18 @@
+/* hk_web.css: nền chung cho mẫu web của bộ skill. Màu lấy từ chủ đề (biến CSS do hk_web.js đặt), phông từ hk_font.css. */
+:root {
+  --u: min(1vw, 1vh);            /* đơn vị theo cạnh ngắn: mẫu đúng tỉ lệ cả khung dọc lẫn ngang */
+  --chu: #edeef0; --chu-phu: #b0b4ba; --nhan: #8b8dff; --nhan-2: #3dd6c6; --the: #1a1b2ecc; --vien-the: #ffffff1f;
+  --nen-1: #202248; --nen-2: #0d0e1a; --bo-goc: 28px;
+}
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: var(--nen-2); color: var(--chu);
+  font-family: var(--f-noi-dung, sans-serif); font-weight: var(--w-noi-dung, 500); -webkit-font-smoothing: antialiased; }
+.hk-nen { position: absolute; inset: 0; background: var(--nen-css, radial-gradient(120% 90% at 50% 25%, var(--nen-1), var(--nen-2))); }
+.hk-tieu-de { font-family: var(--f-tieu-de, sans-serif); font-weight: var(--w-tieu-de, 800); letter-spacing: -0.01em; line-height: 1.14; }
+.hk-so { font-family: var(--f-so, sans-serif); font-weight: var(--w-so, 800); font-variant-numeric: tabular-nums; }
+.hk-nhan-chu { font-family: var(--f-nhan, sans-serif); font-weight: var(--w-nhan, 700); }
+.hk-mat { display: inline-block; overflow: hidden; vertical-align: bottom; padding: 0.32em 0.04em 0.16em; margin: -0.32em -0.04em -0.16em; }
+/* lề trên rộng để dấu tiếng Việt chồng (Ắ, Ầ, Ỗ) không bị cắt */
+.hk-phan { display: inline-block; will-change: transform; }
+.hk-to-mau { background: linear-gradient(100deg, var(--nhan), var(--nhan-2), var(--nhan)); background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hk-hat-sang { position: absolute; border-radius: 50%; filter: blur(calc(var(--u) * 8)); opacity: .35; pointer-events: none; }

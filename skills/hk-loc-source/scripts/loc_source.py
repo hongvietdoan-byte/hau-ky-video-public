@@ -9,6 +9,8 @@ Tuỳ chọn: tìm điểm chuyển cảnh, lưu ảnh lưới từng clip để
 Cần ffmpeg/ffprobe và numpy. KHÔNG xoá/di chuyển file nào — chỉ ghi bảng.
 """
 import argparse, csv, json, os, shutil, subprocess, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hk-chung"))
+import hk_chung as C  # noqa: E402  (thư viện dùng chung: skills/hk-chung)
 
 try:
     import numpy as np
@@ -20,24 +22,15 @@ W, H = 160, 90
 
 
 def can(t):
-    if not shutil.which(t):
-        sys.exit(f"Không thấy {t} (Windows: winget install -e --id Gyan.FFmpeg | macOS: brew install ffmpeg).")
+    C.can(t)
 
 
 def probe(f):
-    try:
-        d = json.loads(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries",
-            "stream=codec_type,codec_name,width,height,r_frame_rate:format=duration", "-of", "json", f],
-            stderr=subprocess.STDOUT, timeout=60))
-    except Exception:
+    i = C.thong_tin(f, an_toan=True)
+    if not i:
         return None
-    v = next((s for s in d.get("streams", []) if s.get("codec_type") == "video"), None)
-    if not v:
-        return None
-    n, m = (v.get("r_frame_rate") or "0/1").split("/")
-    return {"dai": float(d.get("format", {}).get("duration") or 0), "w": v.get("width"), "h": v.get("height"),
-            "fps": round(float(n) / float(m), 3) if float(m) else 0, "codec": v.get("codec_name"),
-            "tieng": any(s.get("codec_type") == "audio" for s in d["streams"])}
+    return {"dai": i["dai"], "w": i["rong"], "h": i["cao"], "fps": round(i["fps"], 3), "codec": i["codec"],
+            "tieng": i["co_tieng"]}
 
 
 def lay_khung(f, dai, so):
@@ -132,6 +125,7 @@ def main():
             buoc = max(info["dai"] / 13, 0.04)
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f, "-vf", f"fps=1/{buoc:.4f},scale=320:-2,tile=4x3",
                             "-frames:v", "1", os.path.join(od, rel.replace(os.sep, "__") + ".jpg")])
+            C.ban_nho(os.path.join(od, rel.replace(os.sep, "__") + ".jpg"))
         r["_ly_do"] = ly_do
         hang.append(r)
         print(f"[{i}/{len(files)}] đã quét {rel}")

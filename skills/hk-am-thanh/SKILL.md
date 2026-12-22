@@ -1,13 +1,13 @@
 ---
 name: hk-am-thanh
-description: Hậu kỳ âm thanh tự động bằng ffmpeg + Python — đặt voice/lời thoại theo câu, ducking nhạc nền dưới lời, kéo giãn câu cho kịp drop, cắt lời ở điểm êm, tự đặt SFX (whoosh, hit, pop, riser, impact) trúng điểm cắt/chữ hiện từ thư viện SFX, chuẩn loudness theo nền tảng (-14 LUFS, true peak), xuất stem, soát lời bằng Whisper. Dùng khi người dùng nhắc âm thanh, voice, lồng tiếng, TTS, nhạc nền lấn lời, tiếng nhỏ/to, LUFS, loudness, ducking, SFX, sound effect, mix, master, stem.
+description: Âm thanh hậu kỳ bằng ffmpeg: đặt voice, ducking nhạc dưới lời, cắt ở điểm êm, tự đặt SFX trúng cắt, chuẩn loudness theo nền tảng, xuất stem. Dùng khi nhắc âm thanh, voice, lồng tiếng, nhạc lấn lời, tiếng to nhỏ, LUFS, SFX, mix.
 ---
 
 # Hậu kỳ âm thanh
 
 ## Chuẩn bị
 
-Cần ffmpeg/ffprobe, Python 3.9+, numpy (cho `quiet_cut.py`, tìm đỉnh SFX); soát lời cần faster-whisper. Kiểm: `ffmpeg -version`, `python -c "import numpy"`. Thiếu thì **hỏi người dùng** rồi cài: Windows `winget install -e --id Gyan.FFmpeg` + `py -m pip install --user numpy`; macOS `brew install ffmpeg` + pip trong venv; Ubuntu `sudo apt install ffmpeg python3-numpy`. Đường dẫn `scripts/...` tính từ thư mục skill này.
+Cần ffmpeg và Python 3.9+ (kiểm, cài bằng skill hk-moi-truong; chỉ cài khi người dùng đồng ý). Đường dẫn `scripts/...` tính từ thư mục skill này; Windows chạy `py -X utf8 scripts\...`. Gói riêng của skill này và lệnh cài: `references/chuan-bi.md`.
 
 ## Mốc mặc định (đổi theo nền tảng / brand.json)
 
@@ -52,16 +52,8 @@ Cần ffmpeg/ffprobe, Python 3.9+, numpy (cho `quiet_cut.py`, tìm đỉnh SFX);
    ```
 8. **Soát lời**: `python scripts/soat_loi_whisper.py mix_chuan.wav --kich-ban kich_ban.txt --lang vi` — khớp dưới ~85% thì nghe lại đoạn lệch.
 
-## Ghép tiếng vào video
+## Đọc thêm khi cần
 
-```
-ffmpeg -i hinh.mp4 -i mix_chuan.wav -map 0:v -map 1:a -c:v copy -af apad -c:a aac -b:a 256k -shortest ra.mp4
-```
-`-af apad -shortest`: tiếng được đệm im lặng tới hết hình, hình không bị cắt (chỉ `-shortest` với `-c:v copy` có thể cắt mất vài khung cuối). File alpha/ProRes: `-c:a pcm_s24le`. Mix dài hơn hình thì cắt mix trước (`atrim=duration=<giây hình>`).
-
-## Lỗi hay gặp
-
-- Chuẩn loudness trước khi duck → voice bị bóp theo nhạc. Duck trước, chuẩn sau cùng.
-- `amix` mặc định chia âm lượng theo số input → luôn `normalize=0`.
-- Thêm SFX/nhạc sau khi đã chuẩn → đo lại.
-- Tách lời khỏi nhạc có sẵn: dùng mô hình tách nguồn (Demucs…) — là cài phần mềm, hỏi trước.
+Chi tiết nằm trong `references/` của skill này; chỉ mở file của phần đang làm:
+- Ghép tiếng vào video: `references/ghep-tieng-vao-video.md`
+- Lỗi hay gặp: `references/loi-hay-gap.md`

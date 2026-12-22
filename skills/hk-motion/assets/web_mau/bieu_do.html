@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="hau-ky-video" content="mau:bieu_do">
+<link rel="stylesheet" href="hk_tai_nguyen/hk_font.css"><link rel="stylesheet" href="hk_tai_nguyen/hk_web.css">
+<style>
+#tieu { position: absolute; left: 8%; right: 8%; top: 9%; font-size: calc(var(--u) * 6.5); }
+#nguon { position: absolute; left: 8%; bottom: 5%; font-size: calc(var(--u) * 2.3); color: var(--chu-phu); }
+svg { position: absolute; left: 0; top: 0; }
+text { fill: var(--chu); }
+.nhan { fill: var(--chu-phu); font-family: var(--f-noi-dung); font-weight: var(--w-noi-dung); }
+.so { font-family: var(--f-so); font-weight: var(--w-so); }
+</style></head><body>
+<div class="hk-nen"></div>
+<div id="tieu" class="hk-tieu-de"></div>
+<svg id="sv" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="nguon"></div>
+<script>window.HK_DU_LIEU=/*__DU_LIEU__*/{};window.HK_CHU_DE=/*__CHU_DE__*/{};window.HK_FONT=/*__FONT__*/[];</script>
+<script src="hk_tai_nguyen/hk_web.js"></script>
+<script>
+/* Biểu đồ: cột mọc lần lượt (hoặc đường vẽ dần), số đếm lên, giá trị lớn nhất được nhấn bằng màu chính. */
+(function () {
+  var D = HK.du_lieu, giay = D.giay || 6, kieu = D.kieu || 'cot', nh = D.nhan || [], gt = (D.gia_tri || []).map(Number), n = gt.length;
+  var dv = D.don_vi || '', le = gt.some(function (v) { return v % 1; }) ? 1 : 0, lon = Math.max.apply(null, gt.concat([1])), iLon = gt.indexOf(lon);
+  var tieu = HK.tachChu(document.getElementById('tieu'), D.tieu_de || '', 'tu');
+  document.getElementById('nguon').textContent = D.nguon || '';
+  var sv = document.getElementById('sv'), NS = 'http://www.w3.org/2000/svg';
+  function tao(ten, cha, tt) { var e = document.createElementNS(NS, ten); for (var k in tt) e.setAttribute(k, tt[k]); (cha || sv).appendChild(e); return e; }
+  var defs = tao('defs'), lg = tao('linearGradient', defs, { id: 'vung', x1: 0, y1: 0, x2: 0, y2: 1 });
+  tao('stop', lg, { offset: '0', 'stop-color': 'var(--nhan)', 'stop-opacity': '0.45' }); tao('stop', lg, { offset: '1', 'stop-color': 'var(--nhan)', 'stop-opacity': '0' });
+  var luoi = [0, 1, 2, 3].map(function () { return tao('line', null, { stroke: 'var(--luoi, #ffffff1a)', 'stroke-width': 1 }); });
+  var cot = [], so = [], ten = [], vung = null, duong = null, cham = [];
+  if (kieu === 'duong') { vung = tao('path', null, { fill: 'url(#vung)' }); duong = tao('path', null, { fill: 'none', stroke: 'var(--nhan)', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }); }
+  gt.forEach(function (v, i) {
+    if (kieu !== 'duong') cot.push(tao('rect', null, { rx: 8, fill: i === iLon ? 'var(--nhan)' : 'var(--chu-phu)', 'fill-opacity': i === iLon ? 1 : 0.35 }));
+    else cham.push(tao('circle', null, { fill: i === iLon ? 'var(--nhan-2)' : 'var(--nhan)', stroke: 'var(--nen-2)' }));
+    so.push(tao('text', null, { class: 'so', 'text-anchor': 'middle' })); ten.push(tao('text', null, { class: 'nhan', 'text-anchor': 'middle' }));
+    ten[i].textContent = nh[i] == null ? '' : nh[i];
+  });
+  var bdCot = 0.7, buoc = Math.min(0.12, 1.6 / Math.max(n, 1)), raLuc = giay - 0.6;
+  HK.ve(function (t, W, H) {
+    var u = Math.min(W, H) / 100;
+    sv.setAttribute('width', W); sv.setAttribute('height', H); sv.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    var L = W * 0.08, R = W * 0.92, T = H * (H > W ? 0.3 : 0.28), B = H * 0.84, cw = (R - L) / Math.max(n, 1);
+    var ra = HK.p(t, raLuc, 0.6, 'nhan-manh-ra');
+    tieu.forEach(function (s, j) { var e = HK.p(t, 0.1 + j * 0.06, 0.7, 'nhan-manh-vao'); s.style.transform = 'translateY(' + (1 - e) * 150 + '%)'; s.style.opacity = 1 - ra; });
+    luoi.forEach(function (l, k) { var y = B - (B - T) * (k / 3), e = HK.p(t, 0.3 + k * 0.06, 0.6, 'nhan-manh');
+      l.setAttribute('x1', L); l.setAttribute('x2', L + (R - L) * e); l.setAttribute('y1', y); l.setAttribute('y2', y); l.setAttribute('opacity', 1 - ra); });
+    var pts = [];
+    gt.forEach(function (v, i) {
+      var bdi = kieu === 'duong' ? bdCot + 0.3 + i * (1.6 / Math.max(n, 1)) : bdCot + i * buoc;  /* đường: số hiện khi nét vẽ tới điểm */
+      var e = HK.p(t, bdi, 1.0, kieu === 'duong' ? 'nhan-manh' : 'lo-xo-nhe'), dem = HK.p(t, bdi, 1.1, 'outExpo');
+      var h = (B - T) * (v / lon) * e, cx = L + cw * (i + 0.5), w = cw * 0.56;
+      if (kieu !== 'duong') { var c = cot[i]; c.setAttribute('x', cx - w / 2); c.setAttribute('width', w); c.setAttribute('y', B - Math.max(h, 0)); c.setAttribute('height', Math.max(h, 0)); c.setAttribute('opacity', 1 - ra); }
+      var yv = B - (B - T) * (v / lon); pts.push([cx, yv]);
+      var s = so[i]; s.textContent = HK.dinhSo(v * dem, le) + dv; s.setAttribute('x', cx); s.setAttribute('font-size', (i === iLon ? 4.2 : 3.2) * u);
+      s.setAttribute('y', (kieu === 'duong' ? yv : B - h) - 1.8 * u); s.setAttribute('opacity', HK.clamp((t - bdi) / 0.25, 0, 1) * (1 - ra));
+      s.setAttribute('fill', i === iLon ? 'var(--nhan)' : 'var(--chu)');
+      var tn = ten[i]; tn.setAttribute('x', cx); tn.setAttribute('y', B + 4.2 * u); tn.setAttribute('font-size', 2.8 * u); tn.setAttribute('opacity', HK.p(t, 0.4 + i * 0.04, 0.5) * (1 - ra));
+      if (kieu === 'duong') { var ec = HK.p(t, bdCot + 0.3 + i * (1.6 / Math.max(n, 1)), 0.5, 'lo-xo-nay');
+        cham[i].setAttribute('cx', cx); cham[i].setAttribute('cy', yv); cham[i].setAttribute('r', Math.max(0, ec) * (i === iLon ? 1.6 : 1.1) * u);
+        cham[i].setAttribute('stroke-width', 0.5 * u); cham[i].setAttribute('opacity', 1 - ra); }
+    });
+    if (kieu === 'duong' && pts.length) {
+      var d = 'M' + pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' L');
+      duong.setAttribute('d', d); duong.setAttribute('stroke-width', 0.8 * u);
+      var len = duong.getTotalLength(), e = HK.p(t, bdCot, 1.8, 'inOutCubic');
+      duong.setAttribute('stroke-dasharray', len); duong.setAttribute('stroke-dashoffset', len * (1 - e)); duong.setAttribute('opacity', 1 - ra);
+      vung.setAttribute('d', d + ' L' + pts[pts.length - 1][0] + ',' + B + ' L' + pts[0][0] + ',' + B + ' Z');
+      vung.setAttribute('opacity', HK.p(t, bdCot + 1.2, 0.8) * (1 - ra));
+    }
+    document.getElementById('nguon').style.opacity = HK.p(t, 1.2, 0.6) * (1 - ra);
+  });
+})();
+</script></body></html>

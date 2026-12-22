@@ -5,11 +5,11 @@ Chỉ dùng thư viện chuẩn của Python 3.9+. Claude Code chạy script nà
 
   python cai_dat.py kiem                 # CHỈ ĐỌC: máy có gì, thiếu gì, lệnh cài gợi ý (in JSON với --json)
   python cai_dat.py cai-bo-skill         # chép bộ skill vào chỗ cố định + cài plugin vào Claude Code
-  python cai_dat.py cai-het              # cài MỘT LẦN mọi gói Python (bắt buộc + tuỳ chọn) + máy dựng web (Chromium)
+  python cai_dat.py cai-het              # cài MỘT LẦN mọi gói Python (bắt buộc + tuỳ chọn) + máy dựng web (Chromium, seek2mp4)
   python cai_dat.py cai-goi numpy pillow # cài gói Python lẻ (Windows: pip --user; macOS/Linux: môi trường riêng)
   python cai_dat.py cap-nhat --kiem      # CHỈ ĐỌC: có bản mới hơn không
   python cai_dat.py cap-nhat             # cập nhật lên bản mới nhất (sau khi người dùng đồng ý)
-  python cai_dat.py cap-nhat --tu-zip hau-ky-video-0.6.0.zip   # cài bản mới từ file zip tải về
+  python cai_dat.py cap-nhat --tu-zip hau-ky-video-0.8.2.zip   # cài bản mới từ file zip tải về
 
 Mọi lệnh cài chỉ chạy sau khi người dùng đã đồng ý trong cuộc trò chuyện.
 """
@@ -30,7 +30,10 @@ GOI_WEB = ["playwright"]  # máy dựng nâng cao: Playwright (Apache-2.0) + Chr
 REPO = "hongvietdoan-byte/hau-ky-video-public"  # kho GitHub công khai của bộ skill (đọc không cần đăng nhập)
 FILE_NGUON = os.path.join(NHA, ".hau-ky-video", "nguon.json")
 FILE_LAN_KIEM = os.path.join(NHA, ".hau-ky-video", "lan_kiem_cap_nhat.json")
-DUNG_LUONG = "khoảng 500 MB tải về (Chromium ~170 MB, gói AI và xử lý ảnh ~300 MB), 10 đến 20 phút tuỳ mạng"
+DUNG_LUONG = ("khoảng 900 MB tải về (Chromium ~170 MB, gói AI và xử lý ảnh ~300 MB, máy dựng web seek2mp4 + Electron ~400 MB "
+              "nếu máy có Node.js 22.12+), 10 đến 25 phút tuỳ mạng")
+SKILL_DA_GOP = ["hk-hieu-ung-chu"]  # 0.8.0: gộp vào hk-motion (tao_chu.py)
+MAY_DUNG = os.path.join(GOC, "skills", "hk-motion", "scripts", "may_dung.py")  # máy dựng trang web: seek2mp4 bản ghim, dự phòng Playwright
 TEN_IMPORT = {"playwright": "playwright", "numpy": "numpy", "pillow": "PIL", "faster-whisper": "faster_whisper", "opencv-python-headless": "cv2",
               "rembg": "rembg", "resvg-py": "resvg_py", "psd-tools": "psd_tools", "onnxruntime": "onnxruntime"}
 
@@ -150,6 +153,7 @@ def lenh_kiem(a):
     kq["goi"] = {g: co_goi(g) for g in GOI_BAT_BUOC + list(GOI_TUY_CHON) + GOI_WEB}
     kq["chromium"] = co_chromium()
     kq["may_dung_web"] = bool(kq["goi"]["playwright"] and kq["chromium"])
+    kq["may_dung_web2"] = kiem_may_web2()
     kq["dung_luong_cai_het"] = DUNG_LUONG
     thieu += [g for g in GOI_BAT_BUOC if not kq["goi"][g]]
     kq["thieu_bat_buoc"] = thieu
@@ -168,6 +172,11 @@ def lenh_kiem(a):
         print(ok(kq["goi"][g]), g)
     print("Tuỳ chọn chưa có:", ", ".join("%s (%s)" % kv for kv in kq["tuy_chon_chua_co"].items()) or "không")
     print(ok(kq["may_dung_web"]), "máy dựng nâng cao (Chromium):", "có" if kq["may_dung_web"] else "chưa cài (cai-het cài luôn)")
+    w2 = kq["may_dung_web2"]
+    print(ok(w2.get("da_cai")), "máy dựng web nhanh (seek2mp4):", "có" if w2.get("da_cai") else (
+        "chưa cài (cai-het cài luôn)" if w2.get("du_dieu_kien") else "chưa dùng được: %s" % w2.get("ly_do")))
+    for g in w2.get("goi_y") or []:
+        print("   gợi ý:", g)
     if kq["tuy_chon_chua_co"] or not kq["may_dung_web"]:
         print("Cài hết một lần (cai-het):", DUNG_LUONG)
     if thieu:
@@ -208,6 +217,10 @@ def lenh_cai_bo_skill(a):
     # 2. dự phòng: chép từng skill vào ~/.claude/skills
     dich = os.path.join(NHA, ".claude", "skills")
     os.makedirs(dich, exist_ok=True)
+    for cu in SKILL_DA_GOP:  # skill của bản cũ đã gộp vào skill khác: gỡ để khỏi trùng
+        if os.path.isdir(os.path.join(dich, cu)):
+            shutil.rmtree(os.path.join(dich, cu))
+            print("Đã gỡ skill cũ %s (đã gộp vào skill khác ở bản này)" % cu)
     n = 0
     for s in sorted(os.listdir(os.path.join(CHO_CO_DINH, "skills"))):
         nguon = os.path.join(CHO_CO_DINH, "skills", s)
@@ -216,7 +229,14 @@ def lenh_cai_bo_skill(a):
             if os.path.isdir(d):
                 shutil.rmtree(d)
             shutil.copytree(nguon, d)
-            n += 1
+            n += os.path.exists(os.path.join(nguon, "SKILL.md"))  # hk-chung là thư viện chung, không đếm
+    nguon_tt = os.path.join(CHO_CO_DINH, "agents")  # tác tử phụ (việc nặng) cũng chép theo
+    if os.path.isdir(nguon_tt):
+        dich_tt = os.path.join(NHA, ".claude", "agents")
+        os.makedirs(dich_tt, exist_ok=True)
+        for f in sorted(os.listdir(nguon_tt)):
+            if f.startswith("hk-") and f.endswith(".md"):
+                shutil.copyfile(os.path.join(nguon_tt, f), os.path.join(dich_tt, f))
     print("XONG: đã chép %d skill vào %s. Thoát Claude Code rồi mở lại để nạp skill." % (n, dich))
 
 
@@ -235,10 +255,24 @@ def co_chromium():
     return None
 
 
+def kiem_may_web2():
+    """Hỏi may_dung.py: máy có chạy được seek2mp4 không (Node 22.12+, macOS 13+, Windows 10/11), đã cài chưa."""
+    if not os.path.isfile(MAY_DUNG):
+        return {}
+    rc, out = chay([sys.executable, MAY_DUNG, "kiem", "--json"], 120)
+    try:
+        d = json.loads(out[out.index("{"):out.rindex("}") + 1])
+    except Exception:
+        return {"ly_do": "không đọc được kết quả kiểm tra"}
+    s = d.get("seek2mp4", {})
+    return {"da_cai": s.get("da_cai"), "du_dieu_kien": s.get("du_dieu_kien"), "ly_do": s.get("ly_do"), "goi_y": d.get("goi_y"),
+            "may": {k: d.get("may", {}).get(k) for k in ("chip", "macos", "windows", "gpu", "node")}}
+
+
 def lenh_cai_het(a):
     """Cài một lần: gói bắt buộc + mọi gói tuỳ chọn + Playwright, rồi tải Chromium cho máy dựng nâng cao."""
     goi = GOI_BAT_BUOC + list(GOI_TUY_CHON) + GOI_WEB
-    print("Sẽ cài:", ", ".join(goi), "+ Chromium.", DUNG_LUONG)
+    print("Sẽ cài:", ", ".join(goi), "+ Chromium + seek2mp4 (nếu máy có Node.js 22.12+).", DUNG_LUONG)
     if a.thu:
         print("(chạy thử: không cài gì)")
         return
@@ -262,9 +296,25 @@ def lenh_cai_het(a):
         elif HDH == "Linux":
             print("Linux: nếu máy dựng web báo thiếu thư viện hệ thống, người dùng tự chạy: sudo %s -m playwright install-deps chromium"
                   % python_dung())
+    # máy dựng web nhanh seek2mp4 (bản ghim): chỉ khi máy có Node.js 22.12+; không có thì bỏ qua, Playwright vẫn dùng được
+    w2 = kiem_may_web2()
+    if w2.get("da_cai"):
+        print("seek2mp4 đã có, bỏ qua.")
+    elif w2.get("du_dieu_kien"):
+        rc, out = chay([sys.executable, MAY_DUNG, "cai"], 2400)
+        print(out.strip()[-1200:])
+        if rc != 0:
+            loi.append("seek2mp4: cài lỗi (mã %d), máy dựng web dùng Playwright thay" % rc)
+        else:
+            rc, out = chay([python_dung(), MAY_DUNG, "do"], 600)
+            print(out.strip()[-400:])
+    else:
+        print("Bỏ qua seek2mp4: %s." % (w2.get("ly_do") or "không kiểm tra được"))
+        for g in w2.get("goi_y") or []:
+            print("  gợi ý (chỉ làm khi người dùng đồng ý):", g)
     if loi:
         print("CHƯA XONG HẾT:\n  " + "\n  ".join(loi))
-        print("Các phần còn lại vẫn dùng được; máy dựng Python không cần Chromium.")
+        print("Các phần còn lại vẫn dùng được; máy dựng Python không cần Chromium hay seek2mp4.")
         sys.exit(1)
     print("XONG: đã cài mọi gói và máy dựng nâng cao.")
 

@@ -10,11 +10,12 @@ khoảng im lặng dài, dung lượng, (tuỳ chọn) alpha ở đầu/cuối.
 Mã thoát: 0 = ĐẠT, 1 = CÓ LỖI. Báo cáo: <ten>_soat.md, ảnh: <ten>_luoi.jpg
 """
 import argparse, json, os, re, shutil, subprocess, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hk-chung"))
+import hk_chung as C  # noqa: E402  (thư viện dùng chung: skills/hk-chung)
 
 
 def can(t):
-    if not shutil.which(t):
-        sys.exit(f"Không thấy {t} (Windows: winget install -e --id Gyan.FFmpeg | macOS: brew install ffmpeg).")
+    C.can(t)
 
 
 def ff(args):
@@ -93,10 +94,11 @@ def main():
     if not os.path.exists(goc + "_luoi.jpg"):  # máy thiếu font cho drawtext -> lưới không có mốc giờ
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", a.file, "-vf", f"fps=1/{buoc:.4f},scale=360:-2,tile=4x4",
                         "-frames:v", "1", goc + "_luoi.jpg"])
+    C.ban_nho(goc + "_luoi.jpg")
     kq = "ĐẠT" if not loi else f"CÓ {len(loi)} LỖI"
     bc = [f"# Soát tự động: {os.path.basename(a.file)} — {kq}", ""] + ghi + [""]
     bc += (["## Lỗi"] + [f"- {x}" for x in loi] + [""]) if loi else []
-    bc += [f"Ảnh lưới: {os.path.basename(goc)}_luoi.jpg (Claude: mở ảnh này soát bố cục, chữ cắt mép, logo, lỗi hình)"]
+    bc += [f"Ảnh lưới: {os.path.basename(goc)}_luoi.jpg (Claude soát bằng bản nhỏ _luoi_nho.jpg: bố cục, chữ cắt mép, logo, lỗi hình)"]
     with open(goc + "_soat.md", "w", encoding="utf-8") as fh: fh.write("\n".join(bc) + "\n")
     print("\n".join(bc))
     sys.exit(1 if loi else 0)

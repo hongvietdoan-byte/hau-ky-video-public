@@ -17,6 +17,8 @@ Tuỳ chọn:
 Đầu ra: video + <ra>_ds.json (danh sách cắt, mở lại bằng hk-cat-ghep nếu có) + <ra>_bao_cao.json.
 """
 import argparse, glob, json, os, re, shutil, subprocess, sys, tempfile
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hk-chung"))
+import hk_chung as C  # noqa: E402  (thư viện dùng chung: skills/hk-chung)
 
 try:
     import numpy as np
@@ -31,24 +33,16 @@ DUOI = (".mp4", ".mov", ".mkv", ".m4v", ".avi", ".webm", ".mxf")
 
 
 def run(c):
-    subprocess.run(c, check=True)
+    C.chay(c)
 
 
-def thoi_luong(f):
-    try:
-        return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
-                                              "-of", "csv=p=0", f], text=True).strip())
-    except Exception:
-        return 0.0
+thoi_luong = C.thoi_luong
 
 
-def co_tieng(f):
-    return bool(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index",
-                                "-of", "csv=p=0", f], capture_output=True, text=True).stdout.strip())
+co_tieng = C.co_tieng
 
 
-def loc_duong(p):
-    return os.path.abspath(p).replace("\\", "/").replace(":", "\\:")
+loc_duong = C.loc_duong
 
 
 def beat(f):

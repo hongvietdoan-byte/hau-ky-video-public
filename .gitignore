@@ -3,3 +3,6 @@ __pycache__/
 .DS_Store
 _luoi/
 _loi/
+.motion_tam/
+.cat_tam/
+node_modules/
