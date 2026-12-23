@@ -37,6 +37,14 @@ python scripts/xuat_nen_tang.py ban_sach.mp4 --hoan-thien --phu-de loi_chu.json 
 
 `--hoan-thien` lấy mặc định từ `brand.json` của dự án (`mau_anh.lut`, `manh_lut`, `logo.*`, `am_thanh.lufs`, `xuat.preset`); ghi rõ thì thắng: `--lut`, `--manh-lut`, `--logo`, `--logo-vi-tri`, `--logo-px`, `--lufs`, `--phu-de x_chu.json|x.ass`, `--phu-de-mau nay-vang`. Bản dọc bám mặt: `doi_khung.py ... --chi-bo-loc` rồi `--khung-file x_bo_loc.json`. Emoji của phụ đề và chữ sau người vẫn đóng bằng hk-phu-de `burn`. Chi tiết: `references/hoan-thien-mot-luot.md`.
 
+## Ảnh bìa
+
+```
+python scripts/anh_bia.py chon ban.mp4 [--so 6]
+python scripts/anh_bia.py tao --anh ban_bia/ung_vien_02.png --chu "PHA XỬ LÝ *ĐỈNH NHẤT*" --khung 16:9 --ra bia_yt.jpg
+```
+`chon` ra tờ khung ứng viên (nét, đủ sáng, không đang chuyển cảnh); Claude xem, chọn khung có chủ thể rõ và chỗ trống cho chữ. `tao`: khổ `16:9`, `9:16`, `1:1`, `4:5`; `*...*` tô màu nhấn; màu, font theo brand.json; `--vi-tri`, `--tam x,y`. Soát `_xem_nho.jpg` (cỡ lưới video). Chữ 2 đến 6 từ.
+
 ## Đổi khung (`--khung`)
 
 - `mo` (mặc định): hình gốc ở giữa, nền là chính nó phóng to + làm mờ. An toàn cho mọi cảnh, nhưng hình chính nhỏ.

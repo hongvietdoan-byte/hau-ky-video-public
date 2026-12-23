@@ -25,8 +25,10 @@ Clip mẫu dài hoặc nhiều clip: giao tác tử phụ `hk-doc-mau` đọc v�
    - có phụ đề theo lời không, kiểu (`thuong`, `karaoke`, `nay`, `tung-chu`, `hop-nen`, `nhan-tu-khoa`, `go-chu`, `doi-mau`; hoặc tên kiểu có sẵn của skill phụ đề như `nay-vang`, `hop-mau`, `game-neon`), vị trí (`tren`/`giua`/`duoi`), in hoa, màu chữ, màu nhấn;
    - chữ hook 3 giây đầu (nội dung kiểu gì: câu hỏi, con số, "chờ đến cuối...").
    Cần nhìn kỹ chữ: `ffmpeg -ss 1.2 -i mau.mp4 -frames:v 1 khung.png`.
-3. **Báo người dùng công thức đọc được** bằng lời thường: bao nhiêu shot, nhịp (vd "3 giây đầu cắt 4 lần, sau đó chậm lại"), có chớp trắng/zoom không, cắt theo beat không, kiểu chữ. Hỏi lại nếu họ muốn đổi gì trước khi dựng.
-4. **Áp lên footage mới**
+   Đo kỹ một chỗ để dựng lại bằng hk-motion (`do_mau.py chuyen-dong|co-chu|mau-nen`: easing, quãng trượt, cỡ chữ, màu nền) và tờ phân cảnh (`phan_canh.py`): `references/do-ky-va-phan-canh.md`.
+3. **Bảng giữ và thay** (`giu_va_thay`): bỏ mục khỏi `giu` thì ap_mau.py không theo mẫu ở mục đó; Claude điền `vi_sao` và `can_soat` (ap_mau.py in ra cuối).
+4. **Báo người dùng công thức đọc được** bằng lời thường: bao nhiêu shot, nhịp (vd "3 giây đầu cắt 4 lần, sau đó chậm lại"), có chớp trắng/zoom không, cắt theo beat không, kiểu chữ. Hỏi lại nếu họ muốn đổi gì trước khi dựng.
+5. **Áp lên footage mới**
    ```
    python scripts/ap_mau.py du_an/cong_thuc.json --nguon footage/ --nhac nhac.mp3 --ra xuat/ban_v1.mp4 --hook-chu "Pha xử lý đỉnh nhất mùa"
    ```
@@ -35,9 +37,9 @@ Clip mẫu dài hoặc nhiều clip: giao tác tử phụ `hk-doc-mau` đọc v�
    - Footage được chọn đoạn có độ động hợp với từng shot mẫu (shot mẫu động mạnh → đoạn footage động mạnh). Muốn giữ thứ tự kể chuyện: `--theo-thu-tu`. Đã lọc source bằng skill khác thì đưa đúng danh sách file đã chọn vào `--nguon`.
    - Màu khớp về tông khung mẫu (`--manh-mau 0.7`; `0` để tắt). Loudness theo mẫu, kẹp trong -14 đến -9 LUFS.
    - Không có nhạc: bỏ `--nhac`, thêm `--giu-tieng-goc 0`.
-5. **Chữ và phụ đề** theo phần `chu` đã điền: `--hook-chu` đóng sẵn chữ hook 3 giây đầu. Phụ đề theo lời: nếu có skill phụ đề (vd hk-phu-de) thì dùng kiểu đã điền; không có thì đóng bằng file ASS + `ffmpeg -vf subtitles=...`.
-6. **So với mẫu**: đọc `ban_v1_bao_cao.json` (số shot, độ dài TB, tỉ lệ cắt trúng beat của bản mới so với mẫu). Muốn chắc: chạy lại `phan_tich_mau.py` trên bản dựng và so hai công thức. Xem ảnh lưới của bản dựng trước khi gửi người dùng.
-7. **Sửa theo góp ý**: sửa `cong_thuc.json` (độ dài shot, zoom, chớp) hoặc `ban_v1_ds.json` (đoạn footage) rồi chạy lại. `ban_v1_ds.json` cùng định dạng danh sách cắt của hk-cat-ghep nếu có skill đó.
+6. **Chữ và phụ đề** theo phần `chu` đã điền: `--hook-chu` đóng sẵn chữ hook 3 giây đầu. Phụ đề theo lời: nếu có skill phụ đề (vd hk-phu-de) thì dùng kiểu đã điền; không có thì đóng bằng file ASS + `ffmpeg -vf subtitles=...`.
+7. **So với mẫu**: đọc `ban_v1_bao_cao.json` (số shot, độ dài TB, tỉ lệ cắt trúng beat của bản mới so với mẫu). Muốn chắc: chạy lại `phan_tich_mau.py` trên bản dựng và so hai công thức. Xem ảnh lưới của bản dựng trước khi gửi người dùng.
+8. **Sửa theo góp ý**: sửa `cong_thuc.json` (độ dài shot, zoom, chớp) hoặc `ban_v1_ds.json` (đoạn footage) rồi chạy lại. `ban_v1_ds.json` cùng định dạng danh sách cắt của hk-cat-ghep nếu có skill đó.
 
 ## Bản quyền
 
@@ -48,3 +50,4 @@ Chỉ học nhịp và phong cách. Không dùng lại hình, nhạc, chữ hay 
 Chi tiết nằm trong `references/` của skill này; chỉ mở file của phần đang làm:
 - Công thức (cong_thuc.json) — các mục chính: `references/cong-thuc-cong-thuc-json-cac-muc-chinh.md`
 - Giới hạn: `references/gioi-han.md`
+- Đo kỹ (chuyển động, cỡ chữ, nền, cắt ảnh) và tờ phân cảnh: `references/do-ky-va-phan-canh.md`

@@ -1,6 +1,6 @@
 # hau-ky-video: bộ skill dựng và hậu kỳ video cho Claude Code
 
-Bản 0.9.1 (23/12/2026). 22 skill chia 9 mảng, **mỗi skill dùng riêng được**, không gắn thương hiệu, **không cần phần mềm dựng nào** (không Premiere, không After Effects). Chạy trên Windows, macOS, Linux. Người dùng không cần biết dựng: đưa thư mục clip hoặc một kịch bản, nói muốn video kiểu gì, rồi xem bản nháp và góp ý; Claude làm phần còn lại, tự soát lỗi trước khi gửi.
+Bản 1.0.0 (24/12/2026). 22 skill chia 9 mảng, **mỗi skill dùng riêng được**, không gắn thương hiệu, **không cần phần mềm dựng nào** (không Premiere, không After Effects). Chạy trên Windows, macOS, Linux. Người dùng không cần biết dựng: đưa thư mục clip hoặc một kịch bản, nói muốn video kiểu gì, rồi xem bản nháp và góp ý; Claude làm phần còn lại, tự soát lỗi trước khi gửi.
 
 ## Bắt đầu nhanh cho người không chuyên
 
@@ -85,6 +85,8 @@ Bản đồ đầy đủ (skill nào gọi skill nào, việc còn chờ từng 
 ### Video motion từ kịch bản
 kịch bản → `hk-kich-ban` (chia cảnh, thời lượng, khớp giọng/nhạc) → `hk-hinh-anh` (ảnh, b-roll có giấy phép, hình tự vẽ, tách lớp 2.5D) → `hk-motion` (chọn một trong 11 mẫu và một chủ đề, Claude chỉnh từng cảnh, thêm khối biểu đồ/thanh tên/nút đăng ký, xem ảnh nhanh, dựng nháp rồi bản cuối) → `hk-soat-motion` (sửa đến khi không còn lỗi nặng và điểm thiết kế từ 80) → `hk-phu-de` nếu cần phụ đề lời đọc.
 
+**Mới ở 1.0.0** (học ý từ hai dự án mã nguồn mở về video, tự viết lại, không chép mã): **SFX tạo bằng code** (whoosh, pop, click, hit, impact, riser, glitch, ding; `tao_sfx.py`, và `sfx_tu_dat.py` không có thư viện thì tự tạo loại thiếu), không lo bản quyền; **soát chữ tràn mép khung, chữ đè chữ, hình đóng băng giữa video** trong `soat_motion.py`; **đo kỹ clip mẫu** (`do_mau.py`: cách vật bay vào ra easing và bezier dùng ngay cho motion, cỡ chữ, nền chuyển màu hay toả sáng, cắt vùng nét nhất của tư liệu người dùng); **bảng giữ và thay** trong công thức mẫu (bỏ mục nào thì áp mẫu không theo mục đó, kèm danh sách soát); **tờ phân cảnh** từ clip mẫu (`phan_canh.py`); **ảnh bìa** từ video (`anh_bia.py`: chọn khung đẹp, 4 khổ, chữ to tự vừa, màu nhấn, bản xem nhỏ); **trang chỉnh tay chống ghi đè** (file bị sửa ở nơi khác thì không ghi đè, cất bản nháp, hỏi tải bản mới).
+
 **Mới ở 0.9.1** (soát lại toàn bộ code và quy trình): bản xuất cuối làm màu, logo, phụ đề riêng từng khung, chuẩn độ lớn tiếng và đổi khung (cả bám mặt) trong **một lần mã hoá** mỗi nền tảng (`xuat_nen_tang.py --hoan-thien`, thay cho 5 đến 6 lần nén lại qua từng skill); script tự tìm `brand.json` của dự án nên sở thích hk-thich-nghi học được có tác dụng thật (phụ đề, chữ động, màu và font motion, mẫu web, độ lớn tiếng, logo, LUT, preset); mẫu web nhận file chủ đề riêng; hàm trùng gom về hk-chung (đọc video có góc xoay của điện thoại, chủ đề, font, ghi JSON, đo LUFS, mở Whisper); khối motion mỗi loại một hàm; bộ chạy thử phủ thêm 12 script và cả vòng học. Sửa lỗi: tìm ffmpeg trên Windows khi không có trong PATH bị văng lỗi; `phu_de.py burn` bị lỗi tên hàm; Whisper không tải được mô hình thì báo rõ thay vì văng lỗi.
 
 **Mới ở 0.9.0** (học từ cách làm video bằng Claude có app chỉnh tay riêng, đưa thẳng vào bộ skill): `hk-soat-motion/scripts/soat_chuyen.py` đọc từng khung quanh mỗi chỗ chuyển cảnh (lấy mốc từ file cảnh, danh sách cắt, mốc nhập tay hoặc tự dò) và bắt khung lạc (sót khung cảnh cũ, nháy), khựng, giật giữa lúc chuyển, cắt lệch mốc, khung đen trắng không chủ ý, kèm tờ duyệt mỗi chỗ chuyển một hàng; `motion.py phuong-an` dựng 2 đến 4 phương án của một cảnh (khoá `phuong_an` trong canh.json, mỗi phương án chỉ ghi phần khác) ra tờ so sánh và video chạy cạnh nhau, `motion.py chon` áp phương án đã chọn; `motion.py chinh-tay` mở trang chỉnh tay kiểu CapCut trong trình duyệt trên máy (kéo chữ, icon, khối trên khung xem trước do chính máy dựng vẽ, đổi cỡ, màu, font, hiệu ứng, mốc hiện tắt trên dòng thời gian, nền, chuyển cảnh, hoàn tác), bấm Lưu là ghi thẳng vào canh.json kèm nhật ký thay đổi cho Claude đọc, ô Lệnh nhanh ghi việc cho Claude vào `LENH_CHO_CLAUDE.md`. Trang tự viết, không thư viện ngoài, chỉ chạy ở 127.0.0.1 với mã riêng. Hướng dẫn: `hk-motion/references/phuong-an-va-chinh-tay.md`.
@@ -140,9 +142,15 @@ Khoá API (Pexels, Pixabay miễn phí cho ảnh và video b-roll; OpenAI/Gemini
 - Mô hình dò mặt YuNet (MIT), 31 emoji Twemoji (CC-BY 4.0), lottie-web 5.13.0 (MIT, `hk-motion/assets/web/`, giấy phép kèm theo).
 
 ### Học từ đâu (chỉ lấy thông số, không chép mã)
-Đường cong và thời lượng chuyển động: Material Design 3 (`@material/web`, Apache-2.0), IBM Carbon (`@carbon/motion`, Apache-2.0), Open Props (MIT). Lò xo: tự viết theo công thức dao động tắt dần. Màu: Radix Colors (MIT), d3-scale-chromatic (ISC), bảng Okabe-Ito. Màu tạo từ màu thương hiệu tính bằng OKLCH (công thức công khai). Không chép mã nguồn của thư viện nào; đã kiểm giấy phép từng gói trên npm.
+Đường cong và thời lượng chuyển động: Material Design 3 (`@material/web`, Apache-2.0), IBM Carbon (`@carbon/motion`, Apache-2.0), Open Props (MIT). Lò xo: tự viết theo công thức dao động tắt dần. Màu: Radix Colors (MIT), d3-scale-chromatic (ISC), bảng Okabe-Ito. Màu tạo từ màu thương hiệu tính bằng OKLCH (công thức công khai). Ý tưởng SFX tạo bằng code và soát chữ đè, đóng băng: một dự án video giải thích (MIT); đo clip mẫu, bảng giữ và thay, tờ phân cảnh: một studio video mã nguồn mở (Apache-2.0). Không chép mã nguồn của thư viện nào; đã kiểm giấy phép từng gói trên npm.
 
 ## Đã chạy thử (ffmpeg 6.1.1, Python 3.13, Pillow 13, trên Linux; clip và âm thanh tổng hợp)
+
+**Bản 1.0.0:**
+- So với 0.9.1 trên cùng máy: 9 mảng đạt, chỉ công thức mẫu đổi (thêm bảng giữ và thay, ô phân cảnh); mã băm khung 26 file cảnh motion giống hệt.
+- Đo clip motion biết trước: chữ trượt lên 200 px trong 0,6 giây (outCubic) đo ra trượt lên 192 px, 0,7 giây, outQuart rồi outCubic; phóng to nảy (outBack) đo ra outBack, vượt đích 9%. Cỡ chữ của 5 mẫu (hoa, thường, có dấu) lệch dưới 5%. Nền chuyển màu ra đúng góc.
+- Soát: chữ tràn mép và chữ đè 66% bị báo lỗi nặng; hình đứng im 2 giây giữa video bị báo đóng băng. Trang chỉnh tay: file sửa ở nơi khác thì lưu bị từ chối, bản nháp được cất, tải lại rồi lưu được.
+- Chưa thử: nghe SFX tạo bằng code trên loa thật (mới soát bằng phổ âm); Windows và Mac thật.
 
 **Bản 0.9.1:**
 - So với 0.9.0 trên cùng máy: đầu ra 9 mảng giống hệt, mã băm khung 26 file cảnh motion giống hệt (đủ 18 loại khối).

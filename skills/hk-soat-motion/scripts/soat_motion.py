@@ -9,8 +9,9 @@
 Kiểm:
   1. Khung trùng / khựng / giật: hai khung giống hệt giữa đoạn đang chuyển động, hoặc một khung nhảy vọt.
   2. Tốc độ: chuyển động quá nhanh so với khung hình (dễ nhoè, chóng mặt), vận tốc đổi đột ngột (bắt đầu/dừng cứng).
-  3. Chữ: thời gian hiện đủ đọc, cỡ chữ đủ lớn trên điện thoại, nằm trong vùng an toàn của nền tảng, đủ tương phản.
-  4. Nhịp cảnh: cảnh quá ngắn, cảnh đứng hình quá lâu.
+  3. Chữ: thời gian hiện đủ đọc, cỡ chữ đủ lớn trên điện thoại, nằm trong vùng an toàn của nền tảng, đủ tương phản,
+     không tràn mép khung, không đè lên chữ khác.
+  4. Nhịp cảnh: cảnh quá ngắn, cảnh đứng hình quá lâu, hình đóng băng giữa video.
   5. Kỹ thuật: fps đều, độ phân giải, có tiếng, âm lượng đỉnh.
 Ra: báo cáo .json + .txt (có mốc thời gian) và tờ duyệt _soat.jpg (khung giữa mỗi cảnh, khung bị lỗi có viền đỏ).
 Mã thoát: 0 = đạt, 1 = có lỗi nặng, 2 = chỉ có lưu ý.
@@ -175,6 +176,7 @@ def soat_log(log, nen_tang, fps):
                     c["hop"] = l["hop"] if c["hop"] is None else [min(c["hop"][0], l["hop"][0]), min(c["hop"][1], l["hop"][1]),
                                                                   max(c["hop"][2], l["hop"][2]), max(c["hop"][3], l["hop"][3])]
                     c["co"] = min(c["co"], l["co_px"])
+    loi += chu_de_nhau(log)
     ds_chu = []
     for (ten, nd), c in chu.items():
         if c["hop"] is None:
@@ -210,6 +212,45 @@ def soat_log(log, nen_tang, fps):
         if d < 0.8:
             loi.append({"loai": "canh_ngan", "t": c["bd"], "muc": "luu_y", "mo_ta": "cảnh %d chỉ %.2fs" % (c["so"], d)})
     return loi, ds_chu, toc
+
+
+def chu_de_nhau(log):
+    """Chữ đứng yên mà tràn ra ngoài mép khung, hoặc hai khối chữ khác nhau đè lên nhau.
+    Chỉ xét lúc chữ đã vào xong và đứng yên (không xét lúc đang bay vào/ra, lúc chuyển cảnh)."""
+    W, H = log["rong"], log["cao"]
+    loi, da, truoc = [], set(), {}
+    for k in log["khung"]:
+        dung = []
+        for l in k["lop"]:
+            if l.get("loai") != "chu" or l["mo"] <= 0.5:
+                continue
+            h, cu = l["hop"], truoc.get(l["lop"])
+            truoc[l["lop"]] = h
+            if k["chuyen"] or not l.get("xong_vao") or l.get("dang_dem") or cu is None or max(abs(a - b) for a, b in zip(h, cu)) > 1.5:
+                continue
+            dung.append(l)
+            lo = max(-h[0], -h[1], h[2] - W, h[3] - H)
+            if lo > 2 and ("mep", l["lop"]) not in da:
+                da.add(("mep", l["lop"]))
+                loi.append({"loai": "chu_tran_mep", "t": k["t"], "muc": "nang",
+                            "mo_ta": "chữ \"%s\" tràn ra ngoài mép khung %.0f px, bị cắt mất chữ: thu nhỏ hoặc dời vào" % (l["noi_dung"][:40], lo)})
+        for i in range(len(dung)):
+            for j in range(i + 1, len(dung)):
+                a, b = dung[i], dung[j]
+                if a["lop"] == b["lop"] or a["noi_dung"].strip() == b["noi_dung"].strip():
+                    continue  # cùng một chữ nhân bản (bóng, chữ vang) là có chủ ý
+                ha, hb = a["hop"], b["hop"]
+                cx, cy = min(ha[2], hb[2]) - max(ha[0], hb[0]), min(ha[3], hb[3]) - max(ha[1], hb[1])
+                if cx <= 0 or cy <= 0:
+                    continue
+                ti = cx * cy / max(1.0, min((ha[2] - ha[0]) * (ha[3] - ha[1]), (hb[2] - hb[0]) * (hb[3] - hb[1])))
+                cap = tuple(sorted((a["lop"], b["lop"])))
+                if ti > 0.2 and cap not in da:
+                    da.add(cap)
+                    loi.append({"loai": "chu_chong_chu", "t": k["t"], "muc": "nang" if ti > 0.4 else "luu_y",
+                                "mo_ta": "chữ \"%s\" đè lên chữ \"%s\" (%.0f%% diện tích): dời một khối hoặc lệch thời gian" %
+                                         (a["noi_dung"][:25], b["noi_dung"][:25], 100 * ti)})
+    return loi
 
 
 TUYEN_TINH = ("linear",)
@@ -508,6 +549,17 @@ def main():
                 loi.append({"loai": "am_luong", "t": 0, "muc": "luu_y", "mo_ta": "độ lớn %.1f LUFS (mạng xã hội nên khoảng -14)" % lufs})
         if p and float(p[-1]) > -0.5:
             loi.append({"loai": "dinh_am", "t": 0, "muc": "nang", "mo_ta": "đỉnh âm %.1f dBFS, có thể vỡ tiếng" % float(p[-1])})
+    # đóng băng: giữa video mà hình đứng im tuyệt đối quá 1,5 giây (thường là lỗi dựng: cảnh không chạy)
+    bang = diff < 0.02
+    i, dau, cuoi = 0, int(0.5 * info["fps"]), len(bang) - int(0.5 * info["fps"])
+    while i < len(bang):
+        j = i
+        while j < len(bang) and bang[j]:
+            j += 1
+        if j - i > 1.5 * info["fps"] and i > dau and j < cuoi:
+            loi.append({"loai": "dong_bang", "t": i / info["fps"], "muc": "luu_y",
+                        "mo_ta": "hình đứng im tuyệt đối %.1f giây giữa video: xem cảnh này có bị kẹt không (nếu cố ý giữ khung thì bỏ qua)" % ((j - i) / info["fps"])})
+        i = j + 1
     # đứng hình lâu (video): không có chuyển động đáng kể quá 4 giây
     tinh = diff < 0.25
     i = 0

@@ -9,9 +9,11 @@ Mốc đặt (JSON):  [{"t": 3.20, "loai": "whoosh", "db": -6}, {"t": 7.5, "loai
 
   python sfx_tu_dat.py video.mp4 --thu-vien sfx --moc moc.json --ra video_sfx.mp4
   python sfx_tu_dat.py video.mp4 --thu-vien sfx --tu-ds ds.json --loai whoosh --ra video_sfx.mp4   # whoosh ở mọi điểm cắt
+  python sfx_tu_dat.py video.mp4 --moc moc.json --ra video_sfx.mp4   # không có thư viện: tự tạo SFX bằng code (tao_sfx.py)
+Thiếu --thu-vien, hoặc thư viện thiếu loại nào, thì loại đó được tạo bằng code vào <thư mục --ra>/sfx_tu_tao.
 Cần ffmpeg; numpy (nếu có) để tìm đỉnh SFX, không có thì coi đỉnh ở 30% độ dài file.
 """
-import argparse, glob, json, os, shutil, subprocess, sys
+import argparse, glob, json, os, subprocess, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hk-chung"))
 import hk_chung as C  # noqa: E402  (thư viện dùng chung: skills/hk-chung)
 
@@ -39,6 +41,17 @@ def dinh(f):
     return float(np.argmax(e)) / 8000
 
 
+def tu_tao(loai, ra):
+    """Tạo SFX bằng code cho loại còn thiếu (tao_sfx.py), ghi cạnh file ra."""
+    import tao_sfx
+    if loai not in tao_sfx.LOAI:
+        sys.exit(f"Không có SFX loại '{loai}' trong thư viện, và loại này không tạo bằng code được. Có sẵn: {', '.join(tao_sfx.LOAI)}")
+    thu = os.path.join(os.path.dirname(os.path.abspath(ra)), "sfx_tu_tao")
+    f = sorted(glob.glob(os.path.join(thu, loai, "*.wav"))) or tao_sfx.tao(thu, [loai])
+    print(f"Thư viện thiếu loại '{loai}': dùng SFX tạo bằng code trong {thu}")
+    return f
+
+
 def moc_tu_ds(p):
     with open(p, encoding="utf-8") as fh:
         ds = json.load(fh)
@@ -56,7 +69,7 @@ def moc_tu_ds(p):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("video")
-    ap.add_argument("--thu-vien", required=True)
+    ap.add_argument("--thu-vien", help="thư mục SFX theo loại; bỏ trống = tự tạo bằng code")
     ap.add_argument("--moc"); ap.add_argument("--tu-ds"); ap.add_argument("--loai", default="whoosh")
     ap.add_argument("--db", type=float, default=-8, help="mức SFX mặc định")
     ap.add_argument("--ra", required=True)
@@ -73,9 +86,9 @@ def main():
     for i, m in enumerate(moc):
         loai = m["loai"]
         if loai not in kho:
-            kho[loai] = sorted(f for f in glob.glob(os.path.join(a.thu_vien, loai, "*")) if f.lower().endswith(DUOI))
+            kho[loai] = sorted(f for f in glob.glob(os.path.join(a.thu_vien, loai, "*")) if f.lower().endswith(DUOI)) if a.thu_vien else []
             if not kho[loai]:
-                sys.exit(f"Thư viện không có file nào trong {os.path.join(a.thu_vien, loai)}")
+                kho[loai] = tu_tao(loai, a.ra)
         f = kho[loai][dem.get(loai, 0) % len(kho[loai])]; dem[loai] = dem.get(loai, 0) + 1
         canh = m.get("canh", "dinh")
         lech = dinh(f) if canh == "dinh" else (dai(f) if canh == "cuoi" else 0.0)
@@ -87,7 +100,10 @@ def main():
                   f"volume={m.get('db', a.db)}dB,adelay={ms}|{ms}[s{i}]")
         nhan.append(f"[s{i}]")
         print(f"{m['t']:7.2f}s {loai:8s} {os.path.basename(f)} (canh {canh}, lệch {lech:.2f}s)")
-    fc.append("[0:a]aresample=48000,aformat=channel_layouts=stereo[g]")
+    if C.co_tieng(a.video):
+        fc.append("[0:a]aresample=48000,aformat=channel_layouts=stereo[g]")
+    else:  # video câm: lót nền im lặng đủ dài
+        fc.append(f"anullsrc=r=48000:cl=stereo,atrim=0:{dai(a.video):.3f}[g]")
     fc.append("[g]" + "".join(nhan) + f"amix=inputs={len(nhan)+1}:normalize=0:duration=first[a]")
     subprocess.run(["ffmpeg", "-v", "error", "-y"] + inp + ["-filter_complex", ";".join(fc), "-map", "0:v?", "-map", "[a]",
                     "-c:v", "copy", "-c:a", "aac" if a.ra.lower().endswith((".mp4", ".m4v")) else "pcm_s24le", "-b:a", "256k", a.ra], check=True)

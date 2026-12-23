@@ -230,6 +230,14 @@ def main():
     nguon = [f for f in nguon if thoi_luong(f) > 0.3]
     if not nguon:
         sys.exit("Không có footage dùng được trong --nguon.")
+    gt = ct.get("giu_va_thay") or {}
+    giu_mau = set(gt.get("giu") or ("nhip_cat", "cat_theo_beat", "chuyen_canh", "zoom_rung", "tong_mau", "loudness", "kieu_chu"))
+    bo = [x for x in ("nhip_cat", "cat_theo_beat", "chuyen_canh", "zoom_rung", "tong_mau", "loudness") if x not in giu_mau]
+    if bo:
+        print("Không giữ theo mẫu (bảng giữ và thay): " + ", ".join(bo))
+    if "nhip_cat" not in giu_mau:  # chia đều theo độ dài trung bình của mẫu thay vì lặp đúng nhịp từng shot
+        tb = float(ct.get("nhip", {}).get("dai_tb") or 1.5)
+        shot = [dict(s, dai=tb) for s in shot]
     dai_mau = float(ct["dai"])
     dai_muc = a.dai or dai_mau
     if a.nhac:
@@ -241,7 +249,7 @@ def main():
     dai = [d for d, _ in ke]
     moc = beat(a.nhac) if a.nhac else []
     trung_mau = ct.get("nhip", {}).get("cat_trung_beat")
-    if moc and (trung_mau is None or trung_mau >= 0.4):
+    if moc and "cat_theo_beat" in giu_mau and (trung_mau is None or trung_mau >= 0.4):
         dai = bam_beat(dai, moc)
     # đưa điểm cắt (cộng dồn) về khung nguyên để hình/tiếng khớp mà không trôi khỏi beat
     moc_khung = [0] + [round(x * fps) for x in np.cumsum(dai)[:-1]] + [round(dai_muc * fps)]
@@ -286,7 +294,7 @@ def main():
     tmp = tempfile.mkdtemp(prefix="apmau_")
     # khớp màu theo khung mẫu
     lut = {}
-    if a.manh_mau > 0:
+    if a.manh_mau > 0 and "tong_mau" in giu_mau:
         km = os.path.join(goc_ct, ct.get("mau_sac", {}).get("khung_mau", ""))
         anh = sorted(glob.glob(os.path.join(km, "*.jpg"))) if os.path.isdir(km) else []
         tk_mau = thong_ke_mau(anh, 1) if anh else None
@@ -309,7 +317,7 @@ def main():
 
     # sự kiện chuyển cảnh theo shot mẫu (chớp/hoà tan ở đầu shot)
     su_kien = {}
-    for x in ct.get("chuyen_canh", {}).get("chi_tiet", []):
+    for x in (ct.get("chuyen_canh", {}).get("chi_tiet", []) if "chuyen_canh" in giu_mau else []):
         for k, s in enumerate(shot):
             if abs(s["bat_dau"] - x["t"]) < 0.08:
                 su_kien[k] = x
@@ -324,7 +332,7 @@ def main():
             vf = (f"split[a][b];[a]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},boxblur=30:3[nen];"
                   f"[b]scale={W}:{H}:force_original_aspect_ratio=decrease:flags=lanczos[tr];[nen][tr]overlay=(W-w)/2:(H-h)/2")
         vf += f",setsar=1,fps={fps}"
-        z = float(s.get("zoom", 1.0))
+        z = float(s.get("zoom", 1.0)) if "zoom_rung" in giu_mau else 1.0
         if abs(z - 1) > 0.03:
             if z > 1:
                 zexp = f"1+{z - 1:.4f}*on/{n}"
@@ -383,7 +391,7 @@ def main():
             + enc_tg + [hinh.replace(".mp4", ".mov")])
     hinh = hinh.replace(".mp4", ".mov")
     tong = thoi_luong(hinh)
-    lufs = ct.get("am_thanh", {}).get("lufs") or -14
+    lufs = (ct.get("am_thanh", {}).get("lufs") or -14) if "loudness" in giu_mau else -14
     lufs = max(-14.0, min(-9.0, float(lufs)))  # MXH: không nhỏ hơn -14 LUFS, không quá -9
     enc = ["-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart"]
     if a.nhac:
@@ -412,12 +420,17 @@ def main():
     bc = {"mau": {"so_shot": len(shot), "dai_tb": ct["nhip"]["dai_tb"], "cat_trung_beat": trung_mau, "dai": dai_mau},
           "ban_dung": {"so_shot": len(nk), "dai_tb": round(float(np.mean([n / fps for n in nk])), 3),
                        "cat_trung_beat": trung, "dai": round(thoi_luong(a.ra), 3), "lufs_muc_tieu": lufs},
-          "chua_lam": "Chữ/phụ đề/hook theo phần 'chu' của công thức — làm bằng skill phụ đề/hiệu ứng chữ, xem SKILL.md."}
+          "chua_lam": "Chữ/phụ đề/hook theo phần 'chu' của công thức — làm bằng skill phụ đề/hiệu ứng chữ, xem SKILL.md.",
+          "giu_theo_mau": sorted(giu_mau), "vi_sao": gt.get("vi_sao") or {}, "can_soat": gt.get("can_soat") or []}
     with open(goc + "_bao_cao.json", "w", encoding="utf-8") as fh:
         json.dump(bc, fh, ensure_ascii=False, indent=1)
     shutil.rmtree(tmp, ignore_errors=True)
     print(f"-> {a.ra} ({bc['ban_dung']['dai']}s, {len(nk)} shot, cắt trúng beat {trung}; mẫu {trung_mau}) "
           f"| danh sách cắt {goc}_ds.json | báo cáo {goc}_bao_cao.json")
+    if bc["can_soat"]:
+        print("Soát bản dựng theo bảng giữ và thay:")
+        for x in bc["can_soat"]:
+            print("  - " + x)
 
 
 if __name__ == "__main__":

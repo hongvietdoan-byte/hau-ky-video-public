@@ -27,6 +27,8 @@ for _t in ("ffmpeg", "ffprobe"):
                  "macOS `brew install ffmpeg` | Ubuntu `sudo apt install ffmpeg`.")
 
 PW, PH = 96, 54  # khung thu nhỏ để phân tích
+# những gì của mẫu ap_mau.py làm theo; bỏ khỏi giu_va_thay.giu để tắt từng mục
+GIU_MAC_DINH = ("nhip_cat", "cat_theo_beat", "chuyen_canh", "zoom_rung", "tong_mau", "loudness", "kieu_chu")
 
 
 def probe(f):
@@ -259,8 +261,27 @@ def main():
                 "tung-chu/hop-nen/nhan-tu-khoa/go-chu), vị trí (tren/giua/duoi), in hoa, màu chữ/màu nhấn, hook chữ 3s đầu.",
                 "phu_de": None, "kieu": None, "vi_tri": None, "in_hoa": None, "mau": None, "mau_nhan": None,
                 "hook_chu": None},
+        "giu_va_thay": {
+            "_huong_dan": "Bảng giữ và thay. 'giu': những gì của mẫu được giữ khi áp (bỏ mục nào khỏi list thì ap_mau.py không "
+                          "làm theo mục đó). 'thay' luôn là đồ của người dùng (bản quyền). Claude điền 'vi_sao' (mẫu hay ở chỗ "
+                          "nào) và 'can_soat' (soát gì trên bản dựng) sau khi xem ảnh lưới và tờ phân cảnh.",
+            "giu": list(GIU_MAC_DINH),
+            "thay": ["hinh", "nhac", "chu", "logo", "giong"],
+            "vi_sao": {},
+            "can_soat": ["hook 3 giây đầu đủ mạnh như mẫu", "nhịp cắt dày ở đoạn mẫu cắt dày",
+                         "điểm cắt trúng beat nhạc mới (nếu mẫu cắt theo beat)", "màu bản dựng gần tông mẫu nhưng không bết da"],
+        },
         "shot": shot,
     }
+    for sh in shot:  # ô trống cho tờ phân cảnh (phan_canh.py): Claude điền sau khi xem khung từng shot
+        may = []
+        if sh["zoom"] > 1:
+            may.append("đẩy vào (ước)")
+        elif sh["zoom"] < 1:
+            may.append("kéo ra (ước)")
+        if sh["rung"] > 0.6:
+            may.append("rung tay (ước)")
+        sh["phan_canh"] = {"co_canh": None, "may": ", ".join(may) or None, "vi_sao_cat": None, "vai_tro": None}
     with open(a.ra, "w", encoding="utf-8") as fo:
         json.dump(ct, fo, ensure_ascii=False, indent=1)
     # ảnh lưới: mỗi ô một shot, ghi số + mốc

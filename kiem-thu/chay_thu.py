@@ -202,6 +202,7 @@ def mang4(d, kq):
     bm = os.path.join(d, "bang_mau.json")
     chay(PY, tim("thiet_ke.py"), "bang-mau", "#ff4d00", "--ra", bm)
     kq["bang_mau"] = bam_tep(bm, [d])
+    thu_motion_do_va_soat(d, kq)
 
 
 def phuong_an_va_chinh_tay(d, spec, kq):
@@ -260,6 +261,30 @@ def phuong_an_va_chinh_tay(d, spec, kq):
             raise Loi("trang chỉnh tay không lưu được vị trí mới")
         if "thêm lớp" not in open(os.path.join(d, ".chinh_tay", "nhat_ky.md"), encoding="utf-8").read():
             raise Loi("trang chỉnh tay không ghi nhật ký thay đổi")
+        # chống ghi đè: file bị sửa ở nơi khác sau khi trang tải thì lưu phải bị từ chối (409) và cất bản nháp
+        pb = r.get("phien_ban")
+        j2 = json.load(open(ct, encoding="utf-8")); j2["canh"][0]["dai"] = float(j2["canh"][0].get("dai", 3)) + 0.5
+        json.dump(j2, open(ct, "w", encoding="utf-8"), ensure_ascii=False)
+        if json.loads(lay("/api/phien-ban"))["phien_ban"] == pb:
+            raise Loi("trang chỉnh tay không thấy file đổi trên đĩa")
+        s["canh"][0]["lop"][-1]["vi_tri"] = [140, 160]
+        try:
+            gui("/api/luu", {"spec": s, "phien_ban": pb})
+            raise Loi("trang chỉnh tay ghi đè lên bản vừa sửa ở nơi khác")
+        except urllib.error.HTTPError as e:
+            if e.code != 409:
+                raise
+        if json.load(open(ct, encoding="utf-8"))["canh"][0]["dai"] != j2["canh"][0]["dai"] or \
+                not glob.glob(os.path.join(d, ".chinh_tay", "ct_nhap_chua_luu_*.json")):
+            raise Loi("xung đột lưu: file trên đĩa bị đổi hoặc bản nháp không được cất")
+        tl = gui("/api/tai-lai", {})["thong_tin"]
+        s = tl["spec"]
+        s["canh"][0]["lop"][-1]["vi_tri"] = [140, 160]
+        r = gui("/api/luu", {"spec": s, "phien_ban": tl["phien_ban"]})
+        j3 = json.load(open(ct, encoding="utf-8"))
+        if j3["canh"][0]["lop"][-1]["vi_tri"] != [140, 160] or j3["canh"][0]["dai"] != j2["canh"][0]["dai"]:
+            raise Loi("trang chỉnh tay không lưu được sau khi tải lại")
+        kq["chinh_tay_chong_ghi_de"] = "ok"
         gui("/api/lenh", {"noi_dung": "chữ cảnh 1 to hơn", "canh": 1, "t": 0.5})
         if "chữ cảnh 1 to hơn" not in open(os.path.join(d, "LENH_CHO_CLAUDE.md"), encoding="utf-8").read():
             raise Loi("trang chỉnh tay không ghi lệnh nhanh")
@@ -378,6 +403,23 @@ def thu_cat_dung_them(d, kq):
     if abs(i["dai"] - 3) > 0.25:
         raise Loi("ap_mau ra %.2fs, cần 3s" % i["dai"])
     kq["ap_mau"] = "ok"
+    # bảng giữ và thay: bỏ zoom rung, tông màu khỏi danh sách giữ thì ap_mau không làm theo; tờ phân cảnh
+    c = json.load(open(ct, encoding="utf-8"))
+    if "giu_va_thay" in c:
+        c["giu_va_thay"]["giu"] = [x for x in c["giu_va_thay"]["giu"] if x not in ("zoom_rung", "tong_mau")]
+        c["giu_va_thay"]["can_soat"] = ["hook đủ mạnh"]
+        c["shot"][0]["phan_canh"]["co_canh"] = "toàn"
+        ct2 = os.path.join(d, "cong_thuc_2.json")
+        json.dump(c, open(ct2, "w", encoding="utf-8"), ensure_ascii=False)
+        out = chay(PY, tim("ap_mau.py"), ct2, "--nguon", os.path.join(d, "c2.mp4"), "--dai", "3", "--giu-tieng-goc", "-6",
+                   "--ra", os.path.join(d, "ap_mau2.mp4"))
+        if "zoom_rung, tong_mau" not in out or "hook đủ mạnh" not in out or "lut" in open(os.path.join(d, "ap_mau2_ds.json")).read():
+            raise Loi("ap_mau không theo bảng giữ và thay:\n" + out[-300:])
+        kq["giu_va_thay"] = "ok"
+        out = chay(PY, tim("phan_canh.py"), ct2)
+        if not os.path.isfile(os.path.join(d, "cong_thuc_2_phan_canh.jpg")) or "ô trống" not in out:
+            raise Loi("phan_canh không ra tờ:\n" + out[-300:])
+        kq["phan_canh"] = "ok"
 
 
 def thu_am_thanh_phu_de_them(d, kq):
@@ -399,6 +441,7 @@ def thu_am_thanh_phu_de_them(d, kq):
     if abs(probe(sv)["dai"] - 4) > 0.1 or not probe(sv)["co_tieng"]:
         raise Loi("sfx_tu_dat làm đổi độ dài hoặc mất tiếng")
     kq["sfx_tu_dat"] = "ok"
+    thu_sfx_tao(d, kq)
     ass = sorted(glob.glob(os.path.join(d, "noi*.ass")))[0]
     pd = os.path.join(d, "noi_pd.mp4")
     chay(PY, tim("phu_de.py"), "burn", os.path.join(d, "noi.mp4"), ass, "--ra", pd)
@@ -415,6 +458,88 @@ def thu_am_thanh_phu_de_them(d, kq):
     ngan = os.path.join(d, "ngan.mp4")  # clip rất ngắn: máy có rembg thì tách người thật, không lâu
     ff("-i", os.path.join(d, "noi.mp4"), "-t", "0.4", "-vf", "scale=320:180", "-an", "-c:v", "libx264", "-preset", "ultrafast", ngan)
     kq["tach_nen"] = thieu_goi([tim("tach_nen.py"), ngan, "--ra", os.path.join(d, "m.mp4")], "rembg")
+
+
+def thu_sfx_tao(d, kq):
+    """SFX tạo bằng code: đủ 8 loại, WAV 24-bit, đỉnh -1 dBFS; sfx_tu_dat không có thư viện thì tự tạo loại thiếu."""
+    tv = os.path.join(d, "sfx_code")
+    chay(PY, tim("tao_sfx.py"), "--ra", tv, "--so", "1")
+    f = sorted(glob.glob(os.path.join(tv, "*", "*.wav")))
+    if len(f) != 8:
+        raise Loi("tao_sfx ra %d file, cần 8" % len(f))
+    for x in f:
+        p = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=bits_per_raw_sample,channels,sample_rate",
+                                       "-of", "json", x], capture_output=True, text=True).stdout)["streams"][0]
+        if (p.get("bits_per_raw_sample"), p.get("channels"), p.get("sample_rate")) != ("24", 2, "48000"):
+            raise Loi("tao_sfx: %s sai định dạng %s" % (os.path.basename(x), p))
+    kq["tao_sfx"] = sorted(os.path.basename(x) for x in f)
+    json.dump([{"t": 1.0, "loai": "pop"}, {"t": 3.0, "loai": "riser", "canh": "cuoi"}], open(os.path.join(d, "moc_sfx2.json"), "w"))
+    sv = os.path.join(d, "c1_sfx2.mp4")
+    out = chay(PY, tim("sfx_tu_dat.py"), os.path.join(d, "c1.mp4"), "--moc", os.path.join(d, "moc_sfx2.json"), "--ra", sv)
+    if "tạo bằng code" not in out or abs(probe(sv)["dai"] - 4) > 0.1 or not os.path.isdir(os.path.join(d, "sfx_tu_tao", "riser")):
+        raise Loi("sfx_tu_dat không tự tạo SFX khi thiếu thư viện:\n" + out[-300:])
+    kq["sfx_tu_tao"] = "ok"
+
+
+def thu_motion_do_va_soat(d, kq):
+    """Một clip motion biết trước (chữ trượt lên, nền chuyển màu, chữ đè, chữ tràn mép):
+    do_mau đo lại ra số gần đúng; soat_motion bắt chữ đè, tràn mép; video đứng im giữa chừng bị báo đóng băng."""
+    sp = os.path.join(d, "do_mau.json")
+    json.dump({"khung": {"rong": 640, "cao": 360, "fps": 30}, "canh": [
+        {"dai": 2.0, "nen": {"chuyen_mau": ["#102060", "#e05030"], "goc": 90}, "lop": [
+            {"loai": "chu", "noi_dung": "TRƯỢT LÊN", "co": 48, "mau": "#ffffff", "vi_tri": [320, 150], "bd": 0.3,
+             "vao": {"kieu": "truot-len", "dai": 0.6, "easing": "outCubic", "khoang": 100}}]},
+        {"dai": 2.0, "nen": "#202833", "lop": [
+            {"loai": "chu", "noi_dung": "TIÊU ĐỀ", "co": 40, "vi_tri": [320, 150]},
+            {"loai": "chu", "noi_dung": "Đè lên", "co": 34, "vi_tri": [320, 160], "bd": 0.3},
+            {"loai": "chu", "noi_dung": "Tràn mép phải rất dài", "co": 34, "vi_tri": [600, 300]}]}]},
+        open(sp, "w", encoding="utf-8"), ensure_ascii=False)
+    mv = os.path.join(d, "do_mau.mp4")
+    chay(PY, tim("motion.py"), "dung", sp, "--ra", mv, "--chat-luong", "chuan")
+    j = os.path.join(d, "do_cd.json")
+    chay(PY, tim("do_mau.py"), "chuyen-dong", mv, "--tu", "0.2", "--den", "1.4", "--hop", "220,118,200,64", "--ra-json", j)
+    g = json.load(open(j, encoding="utf-8"))["goi_y_vao"]
+    if g["kieu"] != "truot-len" or not 75 <= g["khoang"] <= 125 or not 0.4 <= g["dai"] <= 0.9:
+        raise Loi("do_mau chuyen-dong đo sai (cần trượt lên ~100 px trong ~0,6 giây): %s" % g)
+    kq["do_mau_chuyen_dong"] = "%s %d" % (g["kieu"], round(g["khoang"] / 10) * 10)
+    out = chay(PY, tim("do_mau.py"), "co-chu", mv, "--t", "1.5", "--hop", "200,110,240,80")
+    co = int(re.search(r'"co": (\d+)', out).group(1))
+    if not 40 <= co <= 58:
+        raise Loi("do_mau co-chu ước cỡ %d, chữ thật cỡ 48" % co)
+    out = chay(PY, tim("do_mau.py"), "mau-nen", mv, "--t", "0.1")
+    m = re.search(r'"goc": (\d+)', out)
+    if not m or not 70 <= int(m.group(1)) <= 110:
+        raise Loi("do_mau mau-nen không ra chuyển màu góc ~90°: " + out[-200:])
+    chay(PY, tim("do_mau.py"), "cat-anh", mv, "--tu", "1.0", "--den", "1.9", "--hop", "200,110,240,80", "--ra", os.path.join(d, "cat.png"))
+    if not os.path.isfile(os.path.join(d, "cat.png")):
+        raise Loi("do_mau cat-anh không ra ảnh")
+    kq["do_mau"] = "ok"
+    out = chay(PY, tim("soat_motion.py"), mv, "--nen-tang", "khong", ok=(1,))
+    if "tràn ra ngoài mép" not in out or "đè lên chữ" not in out:
+        raise Loi("soat_motion không bắt được chữ tràn mép, chữ đè:\n" + out[-400:])
+    bang = os.path.join(d, "bang.mp4")
+    ff("-i", os.path.join(d, "c1.mp4"), "-filter_complex", "[0:v]trim=0:1.5,setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=2[a];"
+       "[0:v]trim=1.5:4,setpts=PTS-STARTPTS[b];[a][b]concat=n=2:v=1[v]", "-map", "[v]", "-c:v", "libx264", "-preset", "ultrafast",
+       "-pix_fmt", "yuv420p", bang)
+    out = chay(PY, tim("soat_motion.py"), bang, "--nen-tang", "khong", ok=(0, 2))
+    if "đứng im tuyệt đối" not in out:
+        raise Loi("soat_motion không báo đóng băng giữa video:\n" + out[-300:])
+    kq["soat_chu_de_dong_bang"] = "ok"
+
+
+def thu_anh_bia(d, kq):
+    src = os.path.join(d, "c1.mp4")
+    out = chay(PY, tim("anh_bia.py"), "chon", src, "--so", "3")
+    uv = sorted(glob.glob(os.path.join(d, "c1_bia", "ung_vien_*.png")))
+    if len(uv) < 2 or not os.path.isfile(os.path.join(d, "c1_bia_ung_vien.jpg")):
+        raise Loi("anh_bia chon không ra ứng viên:\n" + out[-300:])
+    for kho, kt in (("16:9", (1280, 720)), ("9:16", (1080, 1920))):
+        ra = os.path.join(d, "bia_%s.jpg" % kho.replace(":", "x"))
+        chay(PY, tim("anh_bia.py"), "tao", "--anh", uv[0], "--chu", "PHA XỬ LÝ *ĐỈNH NHẤT* MÙA GIẢI", "--khung", kho, "--ra", ra)
+        from PIL import Image
+        if Image.open(ra).size != kt or os.path.getsize(ra) > 2 * 1024 * 1024 or not os.path.isfile(ra[:-4] + "_xem_nho.jpg"):
+            raise Loi("anh_bia tao %s sai cỡ hoặc quá 2 MB" % kho)
+    kq["anh_bia"] = "ok"
 
 
 def mang6(d, kq):
@@ -443,6 +568,7 @@ def mang7(d, kq):
     kq["cong_soat"] = "ok"
     chay(PY, tim("xuat_nen_tang.py"), src, "--preset", "xem-nhanh-30mb", ok=(0,), cwd=d)
     kq["xuat_nen_tang"] = "ok"
+    thu_anh_bia(d, kq)
     try:
         sc = tim("soat_chuyen.py")
     except Loi:

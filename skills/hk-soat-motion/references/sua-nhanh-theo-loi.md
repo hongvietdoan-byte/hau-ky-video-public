@@ -5,6 +5,9 @@
 | chữ hiện ngắn | tăng `dai` cảnh, bớt chữ, hoặc cho chữ vào sớm hơn (`bd`) |
 | chữ nhỏ | tăng `co` (dọc 1080x1920: chữ chính từ 70 px, phụ từ 50 px) |
 | ngoài vùng an toàn / dưới nút | dời `vi_tri` vào giữa, giảm `rong_toi_da` để chữ không lấn cột phải |
+| chữ tràn mép khung | giảm `co` hoặc `rong_toi_da` để chữ xuống dòng, dời `vi_tri` vào trong; chữ cố ý trượt ra ngoài thì đặt `ra` (lúc đó không bị tính) |
+| chữ đè chữ | dời một khối (`vi_tri`), hoặc lệch mốc: khối sau `bd` sau khi khối trước tắt (`kt`); tiêu đề và phụ đề cách nhau ít nhất nửa cỡ chữ |
+| hình đóng băng | xem cảnh đó có lớp video/ảnh bị thiếu, hiệu ứng không chạy, hay cảnh dài hơn nội dung; cố ý giữ khung (màn kết) thì bỏ qua |
 | tương phản thấp | thêm `vien`, `nen_chu`, hoặc lớp `hinh` dạng `mo-dan` sau chữ |
 | khung cứng | đổi easing sang `nhan-manh-vao` / `lo-xo-nhe`, kéo dài `dai` của vào/ra |
 | camera nhanh | giảm khoảng zoom/lia, hoặc dựng `--chat-luong cao` để có nhoè |

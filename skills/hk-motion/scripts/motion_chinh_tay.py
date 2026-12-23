@@ -11,7 +11,7 @@ Bấm "Lưu" thì ghi thẳng vào canh.json (bản cũ chép vào .chinh_tay/),
 An toàn: chỉ nghe ở 127.0.0.1, mọi lệnh cần mã ngẫu nhiên trong địa chỉ, chỉ đọc và ghi đúng file canh.json đã mở
 và các file ghi chú cạnh nó. Tự tắt khi bấm "Đóng" trên trang hoặc sau 3 giờ không dùng.
 """
-import copy, http.server, io, json, os, secrets, shutil, socketserver, sys, threading, time, urllib.parse
+import copy, hashlib, http.server, io, json, os, secrets, shutil, socketserver, sys, threading, time, urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from motion_mau import *  # noqa: F401,F403,E402
@@ -30,6 +30,10 @@ GIU_BAN_CU = 20
 ghi_json = HK.ghi_json
 
 
+class XungDot(Exception):
+    """File đã bị sửa ở nơi khác sau khi trang tải: không ghi đè."""
+
+
 class PhienChinh:
     """Giữ file đang sửa, bản nháp trên trang và máy dựng để vẽ khung xem trước."""
 
@@ -38,12 +42,25 @@ class PhienChinh:
         self.goc = os.path.dirname(self.spec_path)
         self.tm = os.path.join(self.goc, ".chinh_tay")
         os.makedirs(self.tm, exist_ok=True)
-        with open(self.spec_path, encoding="utf-8") as f:
-            self.spec = json.load(f)
-        self.nhap = copy.deepcopy(self.spec)
+        self.doc_dia()
         self.khoa = threading.Lock()
         self._D, self._D_cua = None, None
         self.lan_cuoi = time.time()
+
+    def phien_ban_dia(self):
+        """Dấu của file trên đĩa (đổi khi có ai sửa file: Claude, trình soạn thảo, trang khác)."""
+        try:
+            with open(self.spec_path, "rb") as f:
+                return hashlib.sha1(f.read()).hexdigest()[:12]
+        except OSError:
+            return ""
+
+    def doc_dia(self):
+        """Đọc lại file trên đĩa làm bản gốc và bản nháp (bỏ phần nháp chưa lưu)."""
+        with open(self.spec_path, encoding="utf-8") as f:
+            self.spec = json.load(f)
+        self.nhap = copy.deepcopy(self.spec)
+        self.phien_ban = self.phien_ban_dia()
 
     # máy dựng cho bản nháp hiện tại (dựng lại khi nháp đổi)
     def may(self):
@@ -75,7 +92,7 @@ class PhienChinh:
                 lop.append({"j": j, "x": x, "y": y, "co_kf_vi_tri": bool((L.get("kf") or {}).get("x") or (L.get("kf") or {}).get("y"))})
             canh.append({"i": i, "bd": D.bd[i], "dai": D.canh[i].dai, "lop": lop})
         return {"ten_file": os.path.basename(self.spec_path), "W": D.W, "H": D.H, "fps": D.fps, "tong": D.tong,
-                "spec": self.nhap, "canh": canh, "da_luu": self.nhap == self.spec,
+                "spec": self.nhap, "canh": canh, "da_luu": self.nhap == self.spec, "phien_ban": self.phien_ban,
                 "danh_sach": {"font": font, "hieu_ung_chu": list(M.LopChu.HIEU_UNG), "vao_ra": list(M.VAO_RA),
                               "chuyen": list(M.CHUYEN), "khoi": list(M.KHOI), "easing": sorted(M.EASING)[:60]},
                 "mau_chu_de": sorted(set(str(v) for v in (cd.get("mau") or {}).values() if str(v).startswith("#")))}
@@ -135,7 +152,16 @@ class PhienChinh:
                                                                     json.dumps(lb[j].get(k), ensure_ascii=False)[:100]))
         return dong
 
-    def luu(self):
+    def luu(self, phien_ban=None, ghi_de=False):
+        """Ghi bản nháp vào file. Chống ghi đè: nếu file trên đĩa đã đổi kể từ lúc trang tải (phien_ban trang gửi lên,
+        hoặc bản máy chủ đọc lần cuối) thì không ghi, cất bản nháp sang .chinh_tay và báo XungDot."""
+        dia = self.phien_ban_dia()
+        goc = phien_ban or self.phien_ban
+        if dia != goc and not ghi_de:
+            ten = os.path.splitext(os.path.basename(self.spec_path))[0]
+            cat = os.path.join(self.tm, "%s_nhap_chua_luu_%s.json" % (ten, time.strftime("%Y%m%d_%H%M%S")))
+            ghi_json(cat, self.nhap)
+            raise XungDot(cat)
         moi = copy.deepcopy(self.nhap)
         if moi.get("thu_muc_goc") == self.goc and "thu_muc_goc" not in self.spec:
             moi.pop("thu_muc_goc")
@@ -148,6 +174,7 @@ class PhienChinh:
         for x in cu[:-GIU_BAN_CU]:
             os.remove(os.path.join(self.tm, x))
         ghi_json(self.spec_path, moi)
+        self.phien_ban = self.phien_ban_dia()
         with open(os.path.join(self.tm, "nhat_ky.md"), "a", encoding="utf-8") as f:
             f.write("\n## %s: người dùng chỉnh tay %s\n" % (time.strftime("%Y-%m-%d %H:%M"), os.path.basename(self.spec_path)))
             f.write("".join("- %s\n" % d for d in dong[:80]))
@@ -206,6 +233,8 @@ def tao_xu_ly(P, ma, dung_lai):
             # css, js của trang không chứa dữ liệu nên không cần mã; trang chính và mọi lệnh /api đều cần
             if not self._hop_le(q, can_ma=u.path not in ("/chinh_tay.js", "/chinh_tay.css")):
                 return self._gui(403, {"loi": "không có quyền"})
+            if u.path == "/api/phien-ban":  # trang hỏi định kỳ: file trên đĩa có bị sửa ở nơi khác không (không tính là đang dùng)
+                return self._gui(200, {"phien_ban": P.phien_ban_dia(), "da_doc": P.phien_ban})
             P.lan_cuoi = time.time()
             if u.path in FILE_TRANG:
                 ten, kieu = FILE_TRANG[u.path]
@@ -243,8 +272,17 @@ def tao_xu_ly(P, ma, dung_lai):
                     if u.path == "/api/luu":
                         if du.get("spec") is not None:
                             P.dat_nhap(du["spec"])
-                        dong = P.luu()
-                        return self._gui(200, {"ok": True, "thay_doi": dong})
+                        try:
+                            dong = P.luu(du.get("phien_ban"), bool(du.get("ghi_de")))
+                        except XungDot as e:
+                            return self._gui(409, {"loi": "File %s vừa được sửa ở nơi khác (có thể Claude vừa sửa) sau khi trang mở. "
+                                                          "Chưa ghi đè. Bản chỉnh của bạn đã cất ở %s." % (
+                                                              os.path.basename(P.spec_path), os.path.relpath(str(e), P.goc)),
+                                                   "xung_dot": True})
+                        return self._gui(200, {"ok": True, "thay_doi": dong, "phien_ban": P.phien_ban})
+                    if u.path == "/api/tai-lai":
+                        P.doc_dia()
+                        return self._gui(200, {"ok": True, "thong_tin": P.thong_tin()})
                     if u.path == "/api/huy":
                         P.nhap = copy.deepcopy(P.spec)
                         return self._gui(200, {"ok": True, "thong_tin": P.thong_tin()})

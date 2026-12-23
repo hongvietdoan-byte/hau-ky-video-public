@@ -1,6 +1,6 @@
 {
   "name": "hau-ky-video",
-  "version": "0.9.1",
+  "version": "1.0.0",
   "description": "Bộ 22 skill dựng và hậu kỳ video cho Claude Code chia 9 mảng (có bản đồ BAN-DO.md), dùng độc lập từng skill, tự thích nghi theo sở thích người dùng, không cần phần mềm dựng, chạy trên Windows, macOS, Linux: môi trường (cài một lần, tự cập nhật), quy trình + vòng góp ý, kịch bản sang storyboard, tìm/vẽ/tách lớp hình và video b-roll có giấy phép, dựng motion từ JSON (22 hiệu ứng chữ tiếng Việt, chuyển động mượt chuẩn Material 3 / Carbon, 7 chủ đề thiết kế, 18 khối dựng sẵn (thẻ KPI, biểu đồ đường, đua cột, bảng...), 24 chuyển cảnh, 9 hiệu ứng khung hình, 11 mẫu, 41 font Việt hoá, máy dựng web tuỳ chọn cho chữ CSS, Lottie, shader), soát motion có chấm điểm thiết kế, báo cáo số liệu từ Excel/CSV/Google Sheet, thiết kế UI/UX cho video, lọc source, cắt ghép, dựng theo clip mẫu, cắt clip ngắn, đổi khung dọc, phụ đề trend, làm gọn lời nói có duyệt kế hoạch cắt, chữ, âm thanh, màu, VFX, xuất nền tảng, QC, phim AI (tờ storyboard, animatic, sổ take, tự ghép).",
   "author": {
     "name": "hau-ky-video"

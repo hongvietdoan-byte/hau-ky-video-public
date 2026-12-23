@@ -43,7 +43,7 @@ Cần ffmpeg và Python 3.9+ (kiểm, cài bằng skill hk-moi-truong; chỉ cà
    ```
    Lệnh đầu đặt whoosh ở mọi điểm chuyển cảnh của danh sách cắt `ds.json` (skill hk-cat-ghep). `moc_sfx.json`: `[{"t": 3.2, "loai": "hit", "db": -6}, {"t": 12.0, "loai": "riser", "canh": "cuoi"}]` — đỉnh SFX canh trúng `t` (riser: kết thúc trúng `t`); mỗi loại xoay vòng file để không lặp. Lấy mốc từ điểm cắt, mốc chữ/popup, hoặc mốc beat.
    Gợi ý: whoosh ở chuyển cảnh trượt/zoom; hit/impact ở logo reveal, cú quyết định; pop ở chữ/popup hiện; riser 1–4 s trước drop. Không đặt SFX ở mọi điểm cắt, chỉ ở điểm nhấn.
-   SFX phải có quyền dùng (thư viện của dự án/công ty hoặc nguồn miễn bản quyền); hỏi người dùng thư mục SFX.
+   **Không có thư viện SFX**: bỏ `--thu-vien`, loại nào thiếu được tạo bằng code (whoosh, pop, click, hit, impact, riser, glitch, ding), không lo bản quyền. Tạo sẵn cả bộ, đổi tính chất: `python scripts/tao_sfx.py --ra sfx [--loai whoosh pop] [--so 5] [--toc 1.2] [--sang 0.3] [--hat 3]`. SFX lấy ở nơi khác phải có quyền dùng.
 6. **Stem**: xuất kèm `_voice.wav`, `_nhac_duck.wav`, `_sfx.wav`, `_mix.wav` để đổi voice sau không phải dựng lại.
 7. **Chuẩn loudness** (2 lượt, làm sau cùng):
    ```

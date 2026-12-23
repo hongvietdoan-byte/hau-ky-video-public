@@ -317,15 +317,37 @@ function keoDai(ev, j, e, kieu) {
 function viTriDauPhat() { if (S.tt) $("dau-phat").style.left = 10 + S.t * PX_GIAY() + "px"; }
 
 // ---------------------------------------------------------------- nút
-function luu() {
-  api("/api/luu", { spec: S.spec }).then((j) => {
-    S.da_luu = true; trangThai();
+function luu(ghiDe) {
+  api("/api/luu", { spec: S.spec, phien_ban: S.tt.phien_ban, ghi_de: !!ghiDe }).then((j) => {
+    S.da_luu = true; S.tt.phien_ban = j.phien_ban; S.doi_ngoai = false; trangThai();
     bao(j.thay_doi.length ? "Đã lưu " + j.thay_doi.length + " thay đổi vào " + S.tt.ten_file + ".\nClaude đọc được trong nhật ký .chinh_tay/nhat_ky.md." : "Không có gì đổi để lưu.");
-  }).catch((e) => bao("Chưa lưu được: " + e.message, true));
+  }).catch((e) => {
+    if (!/vừa được sửa ở nơi khác/.test(e.message)) return bao("Chưa lưu được: " + e.message, true);
+    // file đã đổi trên đĩa sau khi trang mở: hỏi trước khi ghi đè
+    if (confirm(e.message + "\n\nOK: tải bản mới trên đĩa (bản chỉnh của bạn vẫn còn trong file đã cất).\nHuỷ: giữ trang như hiện tại để xem lại.")) taiLaiTuDia();
+    else bao("Chưa lưu. Muốn ghi đè bản trên đĩa: giữ Shift rồi bấm Lưu.", true);
+  });
+}
+function taiLaiTuDia() {
+  api("/api/tai-lai", {}).then((j) => {
+    S.spec = j.thong_tin.spec; S.tt = j.thong_tin; S.lich_su = []; S.lam_lai = []; S.da_luu = true; S.doi_ngoai = false;
+    chinhChon(); veLai(); taiKhung(); bao("Đã tải bản mới nhất trên đĩa.");
+  }).catch((e) => bao("Chưa tải lại được: " + e.message, true));
+}
+function canhGacFile() {  // 5 giây hỏi một lần: file có bị sửa ở nơi khác không
+  setInterval(() => {
+    if (!S.tt || document.hidden) return;
+    api("/api/phien-ban").then((j) => {
+      if (j.phien_ban && j.phien_ban !== S.tt.phien_ban && !S.doi_ngoai) {
+        S.doi_ngoai = true;
+        bao("File " + S.tt.ten_file + " vừa được sửa ở nơi khác (có thể Claude vừa sửa). Bấm Lưu sẽ hỏi trước khi ghi đè.", true);
+      }
+    }).catch(() => {});
+  }, 5000);
 }
 function veLai() { veDanhSach(); veThuocTinh(); veCham(); veDongTg(); trangThai(); }
 function batNut() {
-  $("nut-luu").onclick = luu; $("nut-hoan-tac").onclick = hoanTac; $("nut-lam-lai").onclick = lamLai;
+  $("nut-luu").onclick = (e) => luu(e.shiftKey); $("nut-hoan-tac").onclick = hoanTac; $("nut-lam-lai").onclick = lamLai;
   $("nut-huy").onclick = () => {
     if (!confirm("Bỏ mọi thay đổi chưa lưu?")) return;
     api("/api/huy", {}).then((j) => { S.spec = j.thong_tin.spec; S.tt = j.thong_tin; S.lich_su = []; S.lam_lai = []; S.da_luu = true; chinhChon(); veLai(); taiKhung(); });
@@ -351,7 +373,7 @@ function batNut() {
   document.addEventListener("keydown", (e) => {
     if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
     const mod = e.ctrlKey || e.metaKey;
-    if (mod && e.key.toLowerCase() === "s") { e.preventDefault(); luu(); return; }
+    if (mod && e.key.toLowerCase() === "s") { e.preventDefault(); luu(e.shiftKey); return; }
     if (mod && e.key.toLowerCase() === "z") { e.preventDefault(); e.shiftKey ? lamLai() : hoanTac(); return; }
     if (e.key === " ") { e.preventDefault(); datPhat(!S.phat); return; }
     const L = lopHienTai(); if (!L) return;
@@ -371,5 +393,5 @@ api("/api/du-lieu").then((tt) => {
   $("ten-file").textContent = tt.ten_file + " · " + tt.W + "x" + tt.H + " · " + tt.tong.toFixed(2) + " s · " + tt.spec.canh.length + " cảnh";
   const c0 = tt.canh[0];
   S.t = c0 ? Math.min(1, c0.dai * 0.5) : 0;  // mở ở giữa cảnh đầu: chữ đã hiện
-  batNut(); coKhung(); veLai(); capNhatThoiGian();
+  batNut(); coKhung(); veLai(); capNhatThoiGian(); canhGacFile();
 }).catch((e) => { $("trang-thai").textContent = "Không tải được: " + e.message; $("trang-thai").className = "trang-thai loi"; });
