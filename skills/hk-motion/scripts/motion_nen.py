@@ -302,30 +302,11 @@ nfc = C.nfc
 
 def doc_chu_de_spec(ten_cd, goc="."):
     """'chu_de' trong canh.json: tên chủ đề có sẵn, đường dẫn file .json (từ hk-thiet-ke bang-mau), hoặc dict.
-    Chủ đề riêng được ghép lên chủ đề mặc định nên chỉ cần ghi phần muốn đổi."""
-    if not ten_cd:
-        return None
-    if isinstance(ten_cd, str) and ten_cd.lower().endswith(".json"):
-        p = ten_cd if os.path.isabs(ten_cd) else os.path.join(goc, ten_cd)
-        with open(p, encoding="utf-8") as f:
-            ten_cd = json.load(f)
-    if isinstance(ten_cd, dict):
-        goc_cd = json.loads(json.dumps(CHU_DE.get(ten_cd.get("dua_tren", CHU_DE_MAC_DINH)) or {}))
-        for k, v in ten_cd.items():
-            if isinstance(v, dict) and isinstance(goc_cd.get(k), dict):
-                goc_cd[k].update(v)
-            else:
-                goc_cd[k] = v
-        return goc_cd
-    if ten_cd not in CHU_DE and CHU_DE:
-        raise ValueError("Chủ đề '%s' không có. Có: %s" % (ten_cd, ", ".join(CHU_DE)))
-    return CHU_DE.get(ten_cd)
+    Chủ đề riêng được ghép lên chủ đề mặc định nên chỉ cần ghi phần muốn đổi (đọc qua hk_chung.chu_de)."""
+    return C.chu_de(ten_cd, goc, CHU_DE)
 
 
-def fmt_so(v, so_le=0):
-    """Số kiểu Việt Nam: 12.500 và 12,5."""
-    s = "{:,.{n}f}".format(float(v), n=max(0, int(so_le)))
-    return s.replace(",", "_").replace(".", ",").replace("_", ".")
+fmt_so = C.fmt_so
 
 
 def fmt_pt(x):

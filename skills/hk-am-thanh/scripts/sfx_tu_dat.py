@@ -22,8 +22,7 @@ def can(t):
     C.can(t)
 
 
-def dai(f):
-    return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f], text=True))
+dai = C.thoi_luong
 
 
 def dinh(f):

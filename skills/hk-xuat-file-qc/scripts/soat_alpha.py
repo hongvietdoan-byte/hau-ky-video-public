@@ -25,13 +25,8 @@ for _t in ("ffmpeg", "ffprobe"):
 
 
 def probe(f):
-    o = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
-                                 "stream=width,height,pix_fmt,r_frame_rate,duration:format=duration", "-of", "json", f])
-    d = json.loads(o)
-    s = d["streams"][0]
-    n, m = s["r_frame_rate"].split("/")
-    dur = float(s.get("duration") or d["format"]["duration"])
-    return int(s["width"]), int(s["height"]), s["pix_fmt"], float(n) / float(m), dur
+    i = C.thong_tin(f)
+    return int(i["rong"]), int(i["cao"]), i["pix_fmt"], i["fps"], float(i["v"].get("duration") or i["dai"])
 
 
 def main():

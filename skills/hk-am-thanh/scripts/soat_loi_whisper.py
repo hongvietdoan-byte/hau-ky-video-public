@@ -7,7 +7,9 @@ xem từng câu bắt đầu/kết thúc lúc nào. --lang đặt ngôn ngữ (v
   pip install faster-whisper   (cài trên máy người dùng: phải hỏi trước)
   python soat_loi_whisper.py mix.wav [--model small] [--kich-ban kich_ban.txt]
 """
-import argparse, difflib, sys
+import argparse, difflib, os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hk-chung"))
+import hk_chung as C  # noqa: E402  (thư viện dùng chung: skills/hk-chung)
 
 
 
@@ -18,11 +20,7 @@ def main():
     ap.add_argument("--lang", default="vi")
     ap.add_argument("--kich-ban")
     a = ap.parse_args()
-    try:
-        from faster_whisper import WhisperModel
-    except ImportError:
-        sys.exit("Chưa có faster-whisper. Hỏi người dùng trước khi cài: pip install faster-whisper")
-    m = WhisperModel(a.model, device="auto", compute_type="int8")
+    m = C.mo_whisper(a.model)
     segs, _ = m.transcribe(a.file, language=a.lang, word_timestamps=True, vad_filter=False)
     nghe = []
     for s in segs:

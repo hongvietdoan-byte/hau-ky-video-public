@@ -9,6 +9,8 @@ Mỗi kết quả kèm câu đầy đủ và mốc vào/ra (đã nới --dem gi�
 Chép lời cần faster-whisper (hỏi người dùng trước khi cài): python -m pip install faster-whisper
 """
 import argparse, csv, json, os, sys, unicodedata
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hk-chung"))
+import hk_chung as C  # noqa: E402  (thư viện dùng chung: skills/hk-chung)
 
 DUOI = (".mp4", ".mov", ".mkv", ".avi", ".mxf", ".m4v", ".webm", ".mts", ".wav", ".mp3", ".m4a")
 
@@ -32,12 +34,8 @@ def main():
     files = [os.path.join(r, f) for r, _, fs in os.walk(a.thu_muc) for f in sorted(fs)
              if f.lower().endswith(DUOI) and "_loi" not in r and "_luoi" not in r]
     if a.chep:
-        try:
-            from faster_whisper import WhisperModel
-        except ImportError:
-            sys.exit("Chưa có faster-whisper. Cài (sau khi người dùng đồng ý): python -m pip install faster-whisper")
+        m = C.mo_whisper(a.model)
         os.makedirs(dem_dir, exist_ok=True)
-        m = WhisperModel(a.model, device="auto", compute_type="int8")
         for f in files:
             out = os.path.join(dem_dir, os.path.relpath(f, a.thu_muc).replace(os.sep, "__") + ".json")
             if os.path.exists(out):

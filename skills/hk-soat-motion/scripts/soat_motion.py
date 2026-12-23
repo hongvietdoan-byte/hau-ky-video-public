@@ -413,13 +413,7 @@ def lay_khung(v, t, rong=None):
 
 
 def _font(co):
-    p = C.file_font()
-    if p:
-        return ImageFont.truetype(p, co)
-    try:
-        return ImageFont.load_default(co)
-    except TypeError:
-        return ImageFont.load_default()
+    return C.font_pil(co)
 
 
 def to_duyet(v, moc, loi, nen_tang, info, ra):

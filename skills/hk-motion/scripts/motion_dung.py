@@ -5,6 +5,7 @@ Một phần của máy dựng motion (hk-motion). Chạy bằng motion.py; các
 motion_nen -> motion_chu -> motion_lop -> motion_khoi -> motion_chuyen -> motion_dung -> motion_mau -> motion.py
 """
 from motion_chuyen import *  # noqa: F401,F403
+import hk_chung as HK  # noqa: E402
 
 # ----------------------------------------------------------------------------- dựng cả video
 
@@ -54,6 +55,9 @@ def don_tam(thu_muc_tam, xoa=False):
     return len(cu), dung_luong
 
 
+KHOA_GHI_CHU_CANH = ("phuong_an", "phuong_an_da_chon", "ten_phuong_an", "mo_ta_goc")
+
+
 class Dung:
     def __init__(self, spec_path, chat_luong="chuan"):
         with open(spec_path, encoding="utf-8") as f:
@@ -64,6 +68,11 @@ class Dung:
         self.fps = float(k.get("fps", 30))
         goc = sp.get("thu_muc_goc") or os.path.dirname(os.path.abspath(spec_path))
         cd = doc_chu_de_spec(sp.get("chu_de", CHU_DE_MAC_DINH), goc)
+        # brand.json của dự án (cạnh canh.json hoặc ở thư mục cha): màu chính, màu nhấn, font đè lên chủ đề
+        self.brand_da_ap = []
+        if sp.get("dung_brand", True) and cd:
+            p_brand, brand = HK.brand_cho(os.path.abspath(spec_path) if not sp.get("thu_muc_goc") else goc)
+            cd, self.brand_da_ap = HK.chu_de_theo_brand(cd, brand, p_brand)
         self.ctx = {"W": self.W, "H": self.H, "fps": self.fps, "goc": goc, "cd": cd,
                     "font": sp.get("font") or (cd["font"]["tieu_de"] if cd else "rat-dam"),
                     "nen": k.get("nen", "#0b0d14"), "nen_rieng": "nen" in k, "tam": [], "nhip": sp.get("nhip", []), "_t_toan": 0.0,
@@ -281,6 +290,7 @@ class Dung:
                     h.update(f.read())
             except OSError:
                 pass
+        h.update(json.dumps(self.ctx.get("cd"), sort_keys=True, ensure_ascii=False).encode("utf-8"))  # chủ đề đã đè brand
         goc = {k: v for k, v in self.spec.items() if k not in ("canh", "am_thanh", "_mau")}
         h.update(json.dumps(goc, sort_keys=True, ensure_ascii=False).encode("utf-8"))
         h.update(("%s|%d|%g" % (self.cl, self.n_phu, self.nhoe)).encode())
@@ -294,7 +304,7 @@ class Dung:
     def _van_tay_canh(self, i):
         """Dấu của một cảnh: nội dung JSON của cảnh (sau khi khớp nhịp) và mọi file nó dùng (cỡ + thời điểm sửa)."""
         import hashlib
-        C = self.spec["canh"][i]
+        C = {k: v for k, v in self.spec["canh"][i].items() if k not in KHOA_GHI_CHU_CANH}  # phương án chờ chọn: không dựng lại
         h = hashlib.sha256(json.dumps(C, sort_keys=True, ensure_ascii=False).encode("utf-8"))
         goc = self.ctx["goc"]
 

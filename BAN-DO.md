@@ -70,6 +70,7 @@ flowchart LR
   hk_quy_trinh_du_an --> hk_cat_ghep
   hk_quy_trinh_du_an --> hk_motion
   hk_thiet_ke --> hk_motion
+  hk_xuat_nen_tang --> hk_phu_de
 ```
 
 ## Định dạng file dùng chung
@@ -79,14 +80,14 @@ flowchart LR
 - **danh-sach-cat:** ds.json: đoạn, vào, ra, chuyển cảnh, LUT (hk-cat-ghep dựng; hk-dung-theo-mau, hk-phim-ai viết). Skill dùng: hk-cat-ghep, hk-dung-theo-mau, hk-phim-ai.
 - **chu-tung-tu:** <video>_chu.json: từng chữ có mốc s, e (hk-phu-de, hk-lam-gon-loi-noi). Skill dùng: hk-lam-gon-loi-noi, hk-phu-de.
 - **gop-y:** GOP_Y.md: góp ý theo mốc, cách xử lý (hk-quy-trinh-du-an viết; hk-thich-nghi đọc). Skill dùng: hk-quy-trinh-du-an, hk-thich-nghi.
-- **brand:** brand.json của dự án: màu, font, logo, phụ đề, âm thanh, xuất, thoi_quen (hk-thich-nghi điền sở thích đã học). Skill dùng: hk-mau-anh-sang, hk-phu-de, hk-quy-trinh-du-an, hk-thich-nghi, hk-xuat-nen-tang.
+- **brand:** brand.json của dự án: màu, font, logo, LUT, phụ đề, chữ động, âm thanh, xuất, thoi_quen (hk-thich-nghi viết; script tự tìm cạnh file đang làm: hk-phu-de, hk-motion, hk-am-thanh, hk-xuat-file-qc, hk-xuat-nen-tang). Skill dùng: hk-am-thanh, hk-mau-anh-sang, hk-motion, hk-phu-de, hk-quy-trinh-du-an, hk-thich-nghi, hk-xuat-file-qc, hk-xuat-nen-tang.
 - **chia-doan:** chia_doan/khung_chung.json + dNN/canh.json|ds.json: khung chung khoá và từng đoạn cho phiên phụ (hk-quy-trinh-du-an chia và ghép; đoạn theo định dạng của hk-motion, hk-cat-ghep). Skill dùng: hk-cat-ghep, hk-motion, hk-quy-trinh-du-an.
 
 ## Từng mảng: skill và việc còn chờ
 
 ### 1. Nền tảng
 
-- `hk-chung`: Thư viện dùng chung (không phải skill): kiểm công cụ, đọc thông tin video, font, chủ đề màu, hồ sơ học. Code 187 dòng.
+- `hk-chung`: Thư viện dùng chung (không phải skill): kiểm công cụ, đọc thông tin video, font, chủ đề màu, hồ sơ học. Code 451 dòng.
 - `hk-moi-truong`: Kiểm và cài ffmpeg, Python, gói; cập nhật bộ skill. Code 144 dòng; có chạy thử.
 
 Việc chờ:
@@ -95,10 +96,10 @@ Việc chờ:
 
 ### 2. Nguồn và tiền kỳ
 
-- `hk-loc-source`: Lọc clip hỏng, tối, mờ, trùng; tìm lời. Code 240 dòng; có chạy thử.
+- `hk-loc-source`: Lọc clip hỏng, tối, mờ, trùng; tìm lời. Code 238 dòng; có chạy thử.
 - `hk-kich-ban`: Kịch bản thành storyboard có thời lượng. Code 367 dòng; có chạy thử.
-- `hk-hinh-anh`: Tìm ảnh có giấy phép, ảnh AI, vẽ, tách nền. Code 580 dòng; chưa có chạy thử.
-- `hk-dung-theo-mau`: Đọc clip mẫu thành công thức dựng rồi áp. Code 718 dòng; có chạy thử.
+- `hk-hinh-anh`: Tìm ảnh có giấy phép, ảnh AI, vẽ, tách nền. Code 574 dòng; có chạy thử.
+- `hk-dung-theo-mau`: Đọc clip mẫu thành công thức dựng rồi áp. Code 710 dòng; có chạy thử.
 
 Việc chờ:
 - [ ] Phân tích video mẫu theo từng cảnh: quay thật, AI hay làm bằng code, và cách dựng lại
@@ -108,9 +109,9 @@ Việc chờ:
 ### 3. Cắt dựng
 
 - `hk-cat-ghep`: Cắt ghép từ danh sách cắt, chuyển cảnh, khớp nhịp, nối theo đoạn. Code 354 dòng; có chạy thử; được gọi bởi hk-phim-ai, hk-quy-trinh-du-an.
-- `hk-lam-gon-loi-noi`: Cắt tiếng đệm, lặp, lặng; zoom nhấn. Code 567 dòng; có chạy thử.
+- `hk-lam-gon-loi-noi`: Cắt tiếng đệm, lặp, lặng; zoom nhấn. Code 556 dòng; có chạy thử.
 - `hk-cat-clip-ngan`: Video dài thành clip ngắn MXH. Code 419 dòng; có chạy thử.
-- `hk-doi-khung-doc`: 16:9 sang 9:16 có khung bám đối tượng. Code 523 dòng; chưa có chạy thử.
+- `hk-doi-khung-doc`: 16:9 sang 9:16 có khung bám đối tượng. Code 525 dòng; có chạy thử.
 
 Việc chờ:
 - [ ] Nhỏ dần âm thanh 30 ms ở mỗi chỗ cắt thẳng và tự soát từng chỗ cắt
@@ -119,8 +120,8 @@ Việc chờ:
 
 ### 4. Motion và thiết kế
 
-- `hk-motion`: Motion từ JSON (7 phần: nền, chữ, lớp, khối, chuyển, dựng, mẫu), chữ động nhanh, máy dựng web. Code 5033 dòng; có chạy thử; được gọi bởi hk-phim-ai, hk-quy-trinh-du-an, hk-thiet-ke.
-- `hk-thiet-ke`: Chủ đề, bảng màu thương hiệu, tương phản, luật UI. Code 221 dòng; có chạy thử.
+- `hk-motion`: Motion từ JSON (7 phần: nền, chữ, lớp, khối, chuyển, dựng, mẫu), chữ động nhanh, máy dựng web, phương án A/B/C cho từng cảnh, trang chỉnh tay kiểu CapCut. Code 5665 dòng; có chạy thử; được gọi bởi hk-phim-ai, hk-quy-trinh-du-an, hk-thiet-ke.
+- `hk-thiet-ke`: Chủ đề, bảng màu thương hiệu, tương phản, luật UI. Code 218 dòng; có chạy thử.
 - `hk-bao-cao-so-lieu`: Bảng số liệu thành video báo cáo. Code 617 dòng; có chạy thử.
 
 Việc chờ:
@@ -134,8 +135,8 @@ Việc chờ:
 
 ### 5. Âm thanh và phụ đề
 
-- `hk-am-thanh`: Ducking, loudness, cắt lặng, SFX tự đặt. Code 257 dòng; có chạy thử.
-- `hk-phu-de`: Chép lời, chia dòng tiếng Việt, 10 kiểu phụ đề. Code 828 dòng; có chạy thử.
+- `hk-am-thanh`: Ducking, loudness, cắt lặng, SFX tự đặt. Code 261 dòng; có chạy thử.
+- `hk-phu-de`: Chép lời, chia dòng tiếng Việt, 10 kiểu phụ đề. Code 820 dòng; có chạy thử; được gọi bởi hk-xuat-nen-tang.
 
 Việc chờ:
 - [ ] Giọng đọc tiếng Việt từ kịch bản, giấy phép thương mại rõ
@@ -152,17 +153,17 @@ Việc chờ:
 
 ### 7. Soát và xuất
 
-- `hk-soat-motion`: Soát giật, tốc độ, chữ, vùng an toàn. Code 577 dòng; có chạy thử.
-- `hk-xuat-file-qc`: Cổng soát kỹ thuật, alpha, master. Code 271 dòng; có chạy thử.
-- `hk-xuat-nen-tang`: Một lệnh ra nhiều bản cho từng nền tảng. Code 145 dòng; có chạy thử.
+- `hk-soat-motion`: Soát giật, tốc độ, chữ, vùng an toàn; soát từng khung quanh chỗ chuyển cảnh. Code 821 dòng; có chạy thử.
+- `hk-xuat-file-qc`: Cổng soát kỹ thuật, alpha, master. Code 272 dòng; có chạy thử.
+- `hk-xuat-nen-tang`: Một lệnh ra nhiều bản cho từng nền tảng; hoàn thiện một lượt (màu, logo, phụ đề, độ lớn tiếng, đổi khung). Code 377 dòng; có chạy thử.
 
 Việc chờ:
 - [ ] Trang duyệt video có góp ý theo mốc thời gian
 
 ### 8. Quy trình trọn gói
 
-- `hk-quy-trinh-du-an`: Thư mục, phiên bản, vòng góp ý, chốt, bàn giao, chia đoạn cho phiên phụ. Code 1024 dòng; có chạy thử.
-- `hk-phim-ai`: Phim AI: tờ storyboard, animatic, take, duyệt, tự ghép. Code 596 dòng; có chạy thử.
+- `hk-quy-trinh-du-an`: Thư mục, phiên bản, vòng góp ý, chốt, bàn giao, chia đoạn cho phiên phụ. Code 987 dòng; có chạy thử.
+- `hk-phim-ai`: Phim AI: tờ storyboard, animatic, take, duyệt, tự ghép. Code 587 dòng; có chạy thử.
 
 Việc chờ:
 - [ ] Xuất dòng thời gian sang DaVinci, Premiere, After Effects (OpenTimelineIO, Apache-2.0) cho người dùng khác
@@ -171,15 +172,12 @@ Việc chờ:
 
 ### 9. Học từ dự án
 
-- `hk-thich-nghi`: Học sở thích người dùng từ góp ý và lời nói, áp vào brand.json. Code 340 dòng; có chạy thử.
+- `hk-thich-nghi`: Học sở thích người dùng từ góp ý và lời nói, áp vào brand.json. Code 337 dòng; có chạy thử.
 
 Việc chờ:
 - [ ] Để phụ đề, chữ động, xuất nền tảng tự đọc brand.json của dự án, không cần cờ --kieu
 
 ## Mắt xích cần để ý
 
-- hk-bao-cao-so-lieu chưa dùng thư viện chung hk-chung
 - hk-cat-ghep được 2 skill khác gọi code: sửa skill này phải chạy thử cả hk-phim-ai, hk-quy-trinh-du-an
-- hk-doi-khung-doc chưa có trong bộ chạy thử (kiem-thu/chay_thu.py)
-- hk-hinh-anh chưa có trong bộ chạy thử (kiem-thu/chay_thu.py)
 - hk-motion được 3 skill khác gọi code: sửa skill này phải chạy thử cả hk-phim-ai, hk-quy-trinh-du-an, hk-thiet-ke

@@ -12,6 +12,9 @@ Chạy được trên Windows, macOS, Linux.
         [--canh 3] chỉ dựng quanh cảnh 3 để xem | [--ca-video] dựng một mạch | [--tu 0 --den 5] một khúc
   python motion.py don-tam canh.json [--xoa]       # đoạn lưu cũ không còn dùng (chỉ xoá khi người dùng đồng ý)
   python motion.py tu-storyboard sb.json --mau giai-thich --ra canh.json
+  python motion.py phuong-an canh.json --canh 3     # dựng các phương án ("phuong_an" trong cảnh 3) đặt cạnh nhau
+  python motion.py chon canh.json --canh 3 --pa B    # áp phương án B vào cảnh 3
+  python motion.py chinh-tay canh.json             # trang chỉnh tay trong trình duyệt (kéo chữ, cỡ, màu, mốc), lưu thẳng vào file
   python motion.py mau                             # liệt kê easing, hiệu ứng chữ, chuyển cảnh, mẫu
 
 Định dạng JSON xem references/dinh_dang_json.md.
@@ -54,6 +57,19 @@ def main():
     a = sub.add_parser("mau", help="liệt kê gọn; thêm tên nhóm để xem đủ nhóm đó, --het để xem tất cả")
     a.add_argument("nhom", nargs="?", choices=["easing", "chu", "vao-ra", "chuyen", "khung", "khoi", "mau"])
     a.add_argument("--het", action="store_true")
+    a = sub.add_parser("phuong-an", help="dựng các phương án của một cảnh đặt cạnh nhau để chọn")
+    a.add_argument("spec")
+    a.add_argument("--canh", type=int, required=True, help="số thứ tự cảnh, đếm từ 1")
+    a.add_argument("--chi-anh", action="store_true", help="chỉ ra tờ so sánh, không dựng video")
+    a.add_argument("--luong", type=int)
+    a = sub.add_parser("chon", help="áp phương án đã chọn vào cảnh")
+    a.add_argument("spec")
+    a.add_argument("--canh", type=int, required=True)
+    a.add_argument("--pa", required=True, help="tên phương án, vd B")
+    a = sub.add_parser("chinh-tay", help="trang chỉnh tay trong trình duyệt, lưu thẳng vào file cảnh")
+    a.add_argument("spec")
+    a.add_argument("--cong", type=int, default=8765)
+    a.add_argument("--khong-mo", action="store_true", help="không tự mở trình duyệt (chỉ in địa chỉ)")
     a = sub.add_parser("font")
     a.add_argument("--ra", help="ảnh mẫu chữ của mọi font (mặc định: chỉ in danh sách)")
     a.add_argument("--chu", default="Chiến thắng đầu tiên! Ặ ỹ ữ đ 2026")
@@ -110,6 +126,17 @@ def main():
                   "phat_sang, vien_ngoai | Camera: dap, dap_nhip, muc_dap")
             print("Xem đủ một nhóm: motion.py mau <easing|chu|vao-ra|chuyen|khung|khoi|mau>")
         return
+    if g.lenh == "chinh-tay":
+        import motion_chinh_tay
+        motion_chinh_tay.chay(g.spec, g.cong, not g.khong_mo)
+        return
+    if g.lenh in ("phuong-an", "chon"):
+        import motion_phuong_an as PA
+        if g.lenh == "phuong-an":
+            PA.lenh_phuong_an(g.spec, g.canh, g.chi_anh, g.luong)
+        else:
+            PA.lenh_chon(g.spec, g.canh, g.pa)
+        return
     if g.lenh == "tu-storyboard":
         tu_storyboard(g.storyboard, g.mau, g.ra)
         return
@@ -156,7 +183,7 @@ def main():
         ks = []
         for t in ts:
             arr, ci, cam, ch = D.khung(t)
-            ks.append(("%s  c%d" % (tc(t), ci + 1), Image.fromarray(D.hoan_thien(arr, 0))))
+            ks.append(("%s  c%d" % (tc(t), ci + 1 + int(D.spec.get("so_canh_truoc", 0))), Image.fromarray(D.hoan_thien(arr, 0))))
         to_duyet(ks, ra, cot=min(len(ks), 3 if D.H > D.W else 3), rong_o=300 if D.H > D.W else 420,
                  tieu_de=os.path.basename(g.spec))
         print("Ảnh xem nhanh:", ra)

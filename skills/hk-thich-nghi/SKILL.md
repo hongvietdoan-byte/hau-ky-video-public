@@ -12,7 +12,7 @@ Chỉ cần Python 3.9+. Đường dẫn `scripts/...` tính từ thư mục ski
 ## Khi nào chạy
 
 1. **Đầu dự án** (skill hk-quy-trinh-du-an, mục đầu phiên của dự án mới): `python scripts/thich_nghi.py ap <thư_mục_dự_án>`. Lệnh đưa sở thích đã học vào `brand.json` của dự án, **không ghi đè** mục dự án đã đặt riêng (dự án có quy định thương hiệu thì quy định đó thắng). Nói người dùng một dòng: "Tôi áp theo thói quen của bạn: logo 180 px, nhạc nhỏ hơn lời." Đọc cả mục `thoi_quen` trong brand.json (nhịp, chuyển cảnh, tông màu, ghi chú) và làm theo khi dựng.
-   - Các skill đọc brand.json: phụ đề `phu_de.py dung ... --kieu brand.json`, chữ động `tao_chu.py --kieu brand.json`, bản xuất `xuat_nen_tang.py --preset-file brand.json`; các mục còn lại (logo, âm thanh, màu) Claude đọc và dùng khi dựng.
+   - Các script **tự tìm** `brand.json` cạnh file đang làm (lên tới 3 cấp thư mục), không cần nhớ thêm cờ: phụ đề, chữ động, motion và mẫu web (màu chính, màu nhấn, font), đo và soát độ lớn tiếng, bản xuất (`xuat_nen_tang.py --hoan-thien`: logo, LUT, LUFS, preset). Chỉ mục `thoi_quen` là Claude đọc và làm theo. Tắt: `--khong-brand` hoặc `HKV_KHONG_BRAND=1`.
 2. **Khi chốt bản cuối**: `python scripts/thich_nghi.py tong-ket <thư_mục_dự_án>`. Lệnh đọc `GOP_Y.md`, gắn mỗi góp ý với một khoá sở thích nếu có, và nhớ lại để so với các dự án trước. Sau đó:
    - Góp ý **lặp lại từ 2 dự án** mà chưa ghi nhớ: hỏi người dùng một câu gom các điều đó, ví dụ "Hai dự án gần đây bạn đều chê logo nhỏ và nhạc lấn lời. Lần sau tôi để logo 180 px và nhạc nhỏ hơn lời 3 dB luôn nhé?"
    - Góp ý chỉ gặp một lần: không hỏi, không ghi (thường chỉ đúng cho dự án đó). Lịch sử vẫn giữ để lần sau so.

@@ -163,11 +163,7 @@ def beat(f, dau=0.0):
     return bpm, moc
 
 
-def loudness(f):
-    p = subprocess.run(["ffmpeg", "-v", "info", "-nostats", "-i", f, "-vn", "-af", "ebur128", "-f", "null", "-"],
-                       capture_output=True, text=True, encoding="utf-8", errors="replace").stderr
-    m = re.findall(r"I:\s+(-?[\d.]+) LUFS", p)
-    return float(m[-1]) if m else None
+loudness = C.do_lufs
 
 
 def nhan_khung(w, h):

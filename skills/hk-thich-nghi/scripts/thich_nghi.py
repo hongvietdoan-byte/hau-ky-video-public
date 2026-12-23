@@ -19,10 +19,11 @@ import argparse, datetime, hashlib, json, os, re, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hk-chung"))
 import hk_chung as C  # noqa: E402  (thư viện dùng chung: skills/hk-chung)
 
-# Khoá sở thích = đường dẫn trong brand.json của dự án. "doc_boi": skill đọc khoá đó.
+# Khoá sở thích = đường dẫn trong brand.json của dự án. "doc_boi": skill đọc khoá đó. Các skill tự tìm brand.json
+# cạnh file đang làm (hk_chung.brand_cho); kiem-thu/chay_thu.py (vong_hoc_ap_dung) thử cả vòng học -> brand -> script.
 # Mục "thoi_quen" không script nào đọc trực tiếp: Claude đọc khi bắt đầu dự án và làm theo.
 KHOA = {
-    "phu_de.co": ("cỡ chữ phụ đề (px, khung 1080x1920)", "hk-phu-de"),
+    "phu_de.co": ("cỡ chữ phụ đề (px, khung 1080x1920)", "hk-phu-de, hk-xuat-nen-tang"),
     "phu_de.mau": ("màu chữ phụ đề", "hk-phu-de"),
     "phu_de.mau_nhan": ("màu nhấn phụ đề", "hk-phu-de"),
     "phu_de.font": ("font phụ đề", "hk-phu-de"),
@@ -33,12 +34,12 @@ KHOA = {
     "hieu_ung_chu.mau_nhan": ("màu nhấn tiêu đề động", "hk-motion"),
     "font.tieu_de": ("font tiêu đề chung", "hk-motion"),
     "font.noi_dung": ("font nội dung chung", "hk-motion"),
-    "mau.chinh": ("màu chính", "hk-motion, hk-thiet-ke"),
-    "mau.nhan": ("màu nhấn", "hk-motion, hk-thiet-ke"),
-    "logo.nho_nhat_px": ("cỡ logo nhỏ nhất (px)", "hk-vfx-ghep"),
-    "logo.vi_tri": ("vị trí logo", "hk-vfx-ghep"),
-    "am_thanh.lufs": ("độ lớn tổng (LUFS)", "hk-am-thanh, hk-xuat-file-qc"),
-    "mau_anh.manh_lut": ("độ mạnh tông màu LUT (0 đến 1)", "hk-mau-anh-sang"),
+    "mau.chinh": ("màu chính", "hk-motion (canh.json, mẫu web)"),
+    "mau.nhan": ("màu nhấn", "hk-motion (canh.json, mẫu web)"),
+    "logo.nho_nhat_px": ("cỡ logo nhỏ nhất (px)", "hk-xuat-nen-tang --hoan-thien"),
+    "logo.vi_tri": ("vị trí logo", "hk-xuat-nen-tang --hoan-thien"),
+    "am_thanh.lufs": ("độ lớn tổng (LUFS)", "hk-am-thanh, hk-xuat-file-qc, hk-xuat-nen-tang"),
+    "mau_anh.manh_lut": ("độ mạnh tông màu LUT (0 đến 1)", "hk-xuat-nen-tang --hoan-thien"),
     "xuat.preset": ("các bản xuất quen dùng", "hk-xuat-nen-tang"),
     "thoi_quen.nhip": ("nhịp cắt (vd nhanh hơn, cảnh dài trung bình 1,5 giây)", "Claude"),
     "thoi_quen.nhac_so_voi_loi": ("nhạc so với lời (vd nhỏ hơn mặc định 3 dB)", "Claude, hk-am-thanh"),
@@ -91,11 +92,7 @@ def doc_json(p, mac_dinh):
         return mac_dinh
 
 
-def ghi_json(p, d):
-    tam = p + ".dang"
-    with open(tam, "w", encoding="utf-8") as f:
-        json.dump(d, f, ensure_ascii=False, indent=1)
-    os.replace(tam, p)
+ghi_json = C.ghi_json
 
 
 def doc_so_thich():

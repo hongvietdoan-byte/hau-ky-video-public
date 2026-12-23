@@ -36,29 +36,22 @@ DEM_KHI_RIENG_MAC_DINH = {"à", "ừ"}
 GOI_Y_CHEP = "Ờ, à, ừm, thì, kiểu như là, ừ, ờm. Mình nói tự nhiên, có ngập ngừng."
 
 
-def can_co(lenh):
-    if shutil.which(lenh) is None:
-        sys.exit(f"Không thấy {lenh}. Cài ffmpeg (sau khi người dùng đồng ý): Windows winget install -e --id "
-                 "Gyan.FFmpeg | macOS brew install ffmpeg | Ubuntu sudo apt install ffmpeg")
+can_co = C.can
 
 
-def chay(cmd, cwd=None):
-    r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace")
-    if r.returncode != 0:
-        sys.exit("Lỗi ffmpeg:\n" + " ".join(cmd)[:600] + "\n" + r.stderr[-2500:])
-    return r
+chay = C.chay_ra
 
 
 def thong_tin(f):
-    d = json.loads(chay(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", f]).stdout)
-    v = next((s for s in d["streams"] if s["codec_type"] == "video"), None)
-    a = any(s["codec_type"] == "audio" for s in d["streams"])
-    fps = 30.0
-    if v:
-        n, m = (v.get("avg_frame_rate") or "30/1").split("/")
-        fps = float(n) / float(m) if float(m) else 30.0
-    return {"dai": float(d["format"].get("duration", 0)), "fps": fps if 1 < fps < 241 else 30.0,
-            "w": int(v["width"]) if v else 0, "h": int(v["height"]) if v else 0, "hinh": v is not None, "tieng": a}
+    """Thông tin file qua hk_chung; nhận cả file chỉ có tiếng (hinh=False)."""
+    i = C.thong_tin(f, an_toan=True)
+    if i is None:
+        if not os.path.exists(f):
+            sys.exit("Không thấy file: " + f)
+        return {"dai": C.thoi_luong(f), "fps": 30.0, "w": 0, "h": 0, "hinh": False, "tieng": C.co_tieng(f)}
+    fps = i["fps_tb"] or 30.0
+    return {"dai": i["dai"], "fps": fps if 1 < fps < 241 else 30.0, "w": int(i["rong"]), "h": int(i["cao"]),
+            "hinh": True, "tieng": i["co_tieng"]}
 
 
 def co_kich_ban_loc():
@@ -83,11 +76,7 @@ def doc_chu(p):
 
 # ---------------------------------------------------------------- chép lời
 def chep(video, model, lang):
-    try:
-        from faster_whisper import WhisperModel
-    except ImportError:
-        sys.exit("Chưa có faster-whisper. Cài (sau khi người dùng đồng ý): python -m pip install faster-whisper")
-    m = WhisperModel(model, device="auto", compute_type="int8")
+    m = C.mo_whisper(model)
     # gợi ý ban đầu có tiếng đệm để Whisper giữ lại "ờ, à, ừm" thay vì lược đi
     segs, _ = m.transcribe(video, language=lang, word_timestamps=True, initial_prompt=GOI_Y_CHEP,
                            condition_on_previous_text=False)

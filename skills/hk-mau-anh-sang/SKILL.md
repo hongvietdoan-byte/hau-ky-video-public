@@ -11,7 +11,7 @@ Cần ffmpeg và Python 3.9+ (kiểm, cài bằng skill hk-moi-truong; chỉ cà
 
 ## Bộ nhận diện (brand.json) — tuỳ chọn
 
-Dự án có quy định màu/font/logo thì đặt `brand.json` ở gốc thư mục dự án, theo mẫu `references/brand_mau.json`. Không có thì dùng mặc định trung tính và hỏi người dùng tông mong muốn. Các skill khác đọc mục của mình trong cùng file: `phu_de.py --kieu brand.json`, `tao_chu.py --kieu brand.json`, `xuat_nen_tang.py --preset-file brand.json`. Màu cấm (`mau.cam`), cỡ chữ tối thiểu, viền logo khi nhỏ cũng nằm ở đây — soát theo đó.
+Dự án có quy định màu/font/logo thì đặt `brand.json` ở gốc thư mục dự án, theo mẫu `references/brand_mau.json`. Không có thì dùng mặc định trung tính và hỏi người dùng tông mong muốn. Các skill tự tìm file này cạnh file đang làm và đọc mục của mình (phụ đề, chữ động, motion, độ lớn tiếng, xuất); LUT và logo áp ở `xuat_nen_tang.py --hoan-thien`. Màu cấm (`mau.cam`), cỡ chữ tối thiểu, viền logo khi nhỏ cũng nằm ở đây — soát theo đó.
 
 ## Quy trình
 

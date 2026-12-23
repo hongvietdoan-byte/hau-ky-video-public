@@ -9,7 +9,7 @@ Chỉ dùng thư viện chuẩn của Python 3.9+. Claude Code chạy script nà
   python cai_dat.py cai-goi numpy pillow # cài gói Python lẻ (Windows: pip --user; macOS/Linux: môi trường riêng)
   python cai_dat.py cap-nhat --kiem      # CHỈ ĐỌC: có bản mới hơn không
   python cai_dat.py cap-nhat             # cập nhật lên bản mới nhất (sau khi người dùng đồng ý)
-  python cai_dat.py cap-nhat --tu-zip hau-ky-video-0.8.2.zip   # cài bản mới từ file zip tải về
+  python cai_dat.py cap-nhat --tu-zip hau-ky-video-0.9.1.zip   # cài bản mới từ file zip tải về
 
 Mọi lệnh cài chỉ chạy sau khi người dùng đã đồng ý trong cuộc trò chuyện.
 """

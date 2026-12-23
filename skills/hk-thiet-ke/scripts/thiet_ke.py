@@ -125,10 +125,7 @@ def bang_mau(goc_hex, nen="toi", font="PlusJakartaSans"):
 
 
 def doc_chu_de():
-    p = C.FILE_CHU_DE
-    if not os.path.isfile(p):
-        raise SystemExit("Không thấy hk-chung/assets/thiet_ke/chu_de.json (bộ skill cài thiếu, cài lại bản đầy đủ).")
-    return json.load(open(p, encoding="utf-8"))
+    return C.doc_chu_de(bat_buoc=True)
 
 
 def ve_bang(ds, ra):

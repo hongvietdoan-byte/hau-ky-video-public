@@ -38,38 +38,17 @@ KICH_THUOC = {"9:16": (1080, 1920), "1:1": (1080, 1080), "4:5": (1080, 1350), "1
 
 
 # ---------------------------------------------------------------- tiện ích
-def can_co(lenh):
-    if shutil.which(lenh) is None:
-        sys.exit(f"Không thấy {lenh}. Cài ffmpeg (sau khi người dùng đồng ý): "
-                 "Windows winget install -e --id Gyan.FFmpeg | macOS brew install ffmpeg | Ubuntu sudo apt install ffmpeg")
-
-
-def chay(cmd, cwd=None):
-    r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace")
-    if r.returncode != 0:
-        sys.exit("Lỗi ffmpeg:\n" + " ".join(cmd) + "\n" + r.stderr[-2500:])
-    return r
+can_co = C.can
+chay = C.chay_ra
 
 
 def thong_tin(video):
-    r = chay(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", video])
-    d = json.loads(r.stdout)
-    v = next(s for s in d["streams"] if s["codec_type"] == "video")
-    a = any(s["codec_type"] == "audio" for s in d["streams"])
-    num, den = (v.get("avg_frame_rate") or v.get("r_frame_rate") or "30/1").split("/")
-    fps = float(num) / float(den) if float(den) else 30.0
+    """Kích thước đã tính góc xoay (video điện thoại), fps trung bình, thời lượng, có tiếng (qua hk_chung)."""
+    i = C.thong_tin(video)
+    fps = i["fps_tb"] or i["fps"] or 30.0
     if not (1 < fps < 241):
         fps = 30.0
-    dai = float(d["format"].get("duration") or v.get("duration") or 0)
-    w, h = int(v["width"]), int(v["height"])
-    xoay = 0
-    for sd in v.get("side_data_list", []) or []:
-        if "rotation" in sd:
-            xoay = int(sd["rotation"])
-    xoay = int(v.get("tags", {}).get("rotate", xoay) or xoay)
-    if abs(xoay) % 180 == 90:
-        w, h = h, w
-    return {"w": w, "h": h, "fps": fps, "dai": dai, "co_tieng": a}
+    return {"w": int(i["rong"]), "h": int(i["cao"]), "fps": fps, "dai": i["dai"], "co_tieng": i["co_tieng"]}
 
 
 def doc_vung(s, w, h):
@@ -312,7 +291,15 @@ def ffmpeg_ma_hoa(tt, ra, crf):
     return m + [ra]
 
 
-def ket_xuat_bam(video, tt, ra, cw, ch, xs, ys, t_pt, OW, OH, crf):
+def ghi_bo_loc(duong, OW, OH, fc, lenh=None):
+    """Chỉ ghi bộ lọc đổi khung (không mã hoá) để xuat_nen_tang.py --khung-file làm màu, logo, phụ đề, đổi khung
+    trong MỘT lần mã hoá. fc dạng [0:v]...[v]; lenh là nội dung lenh.txt cho sendcmd (đường bám)."""
+    with open(duong, "w", encoding="utf-8") as f:
+        json.dump({"w": OW, "h": OH, "fc": fc, "lenh": lenh}, f, ensure_ascii=False)
+    print("Đã ghi bộ lọc đổi khung:", duong, "(dùng: xuat_nen_tang.py ... --khung-file %s)" % os.path.basename(duong))
+
+
+def ket_xuat_bam(video, tt, ra, cw, ch, xs, ys, t_pt, OW, OH, crf, chi_bo_loc=None):
     W, H, fps = tt["w"], tt["h"], tt["fps"]
     so = max(1, int(round(tt["dai"] * fps)) if tt["dai"] > 0 else len(t_pt) * int(fps))
     tk = np.arange(so) / fps
@@ -330,6 +317,9 @@ def ket_xuat_bam(video, tt, ra, cw, ch, xs, ys, t_pt, OW, OH, crf):
             f.write("\n".join(dong) + "\n")
         vf = (f"sendcmd=f=lenh.txt,crop={cw}:{ch}:{X[0]}:{Y[0]},"
               f"scale={OW}:{OH}:flags=lanczos,setsar=1,format=yuv420p")
+        if chi_bo_loc:
+            ghi_bo_loc(chi_bo_loc, OW, OH, "[0:v]" + vf + "[v]", "\n".join(dong) + "\n")
+            return X, Y, tk
         cmd = ["ffmpeg", "-y", "-v", "error", "-i", os.path.abspath(video), "-vf", vf] + ffmpeg_ma_hoa(tt, os.path.abspath(ra), crf)
         chay(cmd, cwd=tam)  # chạy trong thư mục tạm: đường dẫn lenh.txt ngắn, không lỗi ký tự ổ đĩa Windows
     finally:
@@ -344,8 +334,10 @@ def bo_loc_phu(ow, oh, mo=28):
             f"[nen][hinh]overlay=(W-w)/2:(H-h)/2")
 
 
-def ket_xuat_mo(video, tt, ra, OW, OH, crf):
+def ket_xuat_mo(video, tt, ra, OW, OH, crf, chi_bo_loc=None):
     fc = "[0:v]" + bo_loc_phu(OW, OH) + ",setsar=1,format=yuv420p[v]"
+    if chi_bo_loc:
+        return ghi_bo_loc(chi_bo_loc, OW, OH, fc)
     cmd = ["ffmpeg", "-y", "-v", "error", "-i", video, "-filter_complex", fc, "-map", "[v]"]
     if tt["co_tieng"]:
         cmd += ["-map", "0:a:0"]
@@ -366,7 +358,7 @@ def phu_kin(ow, oh, vung, tam_x, kieu):
     return goc + f",crop={w}:{chh}:0:{(h - chh) // 2},scale={ow}:{oh}:flags=lanczos"
 
 
-def ket_xuat_chia(video, tt, ra, OW, OH, a, crf):
+def ket_xuat_chia(video, tt, ra, OW, OH, a, crf, chi_bo_loc=None):
     W, H = tt["w"], tt["h"]
     cam = doc_vung(a.vung_cam, W, H)
     game = doc_vung(a.vung_game, W, H) if a.vung_game else (0, 0, W, H)
@@ -377,6 +369,9 @@ def ket_xuat_chia(video, tt, ra, OW, OH, a, crf):
     tren, duoi = ("[c]", "[g]") if a.cam_vi_tri == "tren" else ("[g]", "[c]")
     fc = (f"[0:v]split[v1][v2];[v1]{loc_cam}[c];[v2]{loc_game}[g];"
           f"{tren}{duoi}vstack=2,setsar=1,format=yuv420p[v]")
+    if chi_bo_loc:
+        ghi_bo_loc(chi_bo_loc, OW, OH, fc)
+        return {"vung_cam": cam, "vung_game": game, "cao_cam": hc, "cao_game": hg}
     cmd = ["ffmpeg", "-y", "-v", "error", "-i", video, "-filter_complex", fc, "-map", "[v]"]
     if tt["co_tieng"]:
         cmd += ["-map", "0:a:0"]
@@ -427,6 +422,8 @@ def main():
     ap.add_argument("--nguong-mat", type=float, default=0.6)
     ap.add_argument("--crf", type=int, default=18)
     ap.add_argument("--chi-phan-tich", action="store_true", help="chỉ tính đường bám + ảnh xem trước, không kết xuất")
+    ap.add_argument("--chi-bo-loc", action="store_true",
+                    help="không mã hoá: ghi <ra>_bo_loc.json cho xuat_nen_tang.py --khung-file (màu, chữ, xuất một lượt)")
     a = ap.parse_args()
 
     can_co("ffmpeg"); can_co("ffprobe")
@@ -440,15 +437,18 @@ def main():
     goc_ra = os.path.splitext(a.ra)[0]
     os.makedirs(os.path.dirname(os.path.abspath(a.ra)) or ".", exist_ok=True)
     bao = {"video": a.video, "nguon": [W, H], "ra": a.ra, "kt_ra": [OW, OH], "che_do": a.che_do, "ghi_chu": []}
+    bl = goc_ra + "_bo_loc.json" if a.chi_bo_loc else None
+    if bl:
+        a.chi_phan_tich = False
 
     if a.che_do == "mo":
         if not a.chi_phan_tich:
-            ket_xuat_mo(a.video, tt, a.ra, OW, OH, a.crf)
+            ket_xuat_mo(a.video, tt, a.ra, OW, OH, a.crf, bl)
     elif a.che_do == "chia":
         if not a.vung_cam:
             sys.exit("Chế độ chia cần --vung-cam x,y,w,h (xuất 1 khung, xem ảnh để lấy vị trí facecam).")
         if not a.chi_phan_tich:
-            bao.update(ket_xuat_chia(a.video, tt, a.ra, OW, OH, a, a.crf))
+            bao.update(ket_xuat_chia(a.video, tt, a.ra, OW, OH, a, a.crf, bl))
     else:
         asp = OW / OH
         if W / H > asp:
@@ -508,9 +508,11 @@ def main():
         anh_xem_truoc(a.video, goc_ra + "_khung_cat.jpg", moc, hop)
         bao["anh_khung_cat"] = goc_ra + "_khung_cat.jpg"
         if not a.chi_phan_tich:
-            ket_xuat_bam(a.video, tt, a.ra, cw, ch, xs, ys, t_pt, OW, OH, a.crf)
+            ket_xuat_bam(a.video, tt, a.ra, cw, ch, xs, ys, t_pt, OW, OH, a.crf, bl)
 
-    if not a.chi_phan_tich:
+    if bl:
+        bao["bo_loc"] = bl
+    elif not a.chi_phan_tich:
         dai = tt["dai"] or 1
         anh_xem_truoc(a.ra, goc_ra + "_xem.jpg", [dai * (i + 0.5) / 6 for i in range(6)], None, 240)
         bao["anh_xem"] = goc_ra + "_xem.jpg"

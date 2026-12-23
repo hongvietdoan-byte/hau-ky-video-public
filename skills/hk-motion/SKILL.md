@@ -1,6 +1,6 @@
 ---
 name: hk-motion
-description: Dựng video motion từ JSON không cần phần mềm dựng: chữ động tiếng Việt, khối dựng sẵn (thanh tên, biểu đồ, KPI), chủ đề, camera, chuyển cảnh, 11 mẫu, máy dựng web (Lottie, shader), chữ nền trong suốt. Dùng khi làm video motion, giải thích, top list, tin nhanh, trailer, kinetic text, lower third, infographic.
+description: Dựng video motion từ JSON không cần phần mềm dựng: chữ động tiếng Việt, khối dựng sẵn (biểu đồ, KPI), chủ đề, camera, chuyển cảnh, 11 mẫu, máy dựng web, phương án A/B/C, trang chỉnh tay kiểu CapCut. Dùng khi làm video motion, giải thích, top list, tin nhanh, trailer, kinetic text, lower third.
 ---
 
 # Dựng motion từ JSON
@@ -19,6 +19,11 @@ Chạy trên Windows, macOS, Linux. Cần Python 3.9+, `numpy`, `Pillow`, ffmpeg
 6. **Soát** bằng skill hk-soat-motion (tự đọc `<tên>_motion_log.json`, in tóm tắt; Claude không mở file nhật ký). Sửa hết lỗi nặng; điểm thiết kế dưới 80 thì sửa các mục `tk_`.
 
 Sửa một cảnh chỉ dựng lại cảnh đó (mặc định, đoạn lưu ở `.motion_tam/`); `--canh 3` dựng nhanh quanh cảnh 3. Trước khi viết `canh.json` lần đầu, đọc `references/nguyen-tac-de-motion-trong-chuyen-nghiep.md`.
+
+## Phương án A/B/C và chỉnh tay
+
+- **Phân vân giữa vài cách cho một cảnh** (hoặc người dùng muốn xem thử): thêm `"phuong_an"` vào cảnh đó (mỗi phương án chỉ ghi phần khác), `python scripts/motion.py phuong-an canh.json --canh 3` ra tờ so sánh và video đặt cạnh nhau; người dùng chọn thì `motion.py chon canh.json --canh 3 --pa B`.
+- **Người dùng muốn tự kéo chữ, đổi cỡ, màu, mốc**: chạy nền `python scripts/motion.py chinh-tay canh.json`, đưa họ địa chỉ in ra (chỉ mở được trên máy này). Họ bấm Lưu thì file cảnh đổi ngay; đọc `.chinh_tay/nhat_ky.md` (đổi gì) và `LENH_CHO_CLAUDE.md` (lệnh nhanh họ gõ) rồi làm tiếp. Chi tiết: `references/phuong-an-va-chinh-tay.md`.
 
 ## Khi có lỗi
 
@@ -40,4 +45,5 @@ Chi tiết nằm trong `references/` của skill này; chỉ mở file của ph�
 - Nguyên tắc để motion trông chuyên nghiệp: `references/nguyen-tac-de-motion-trong-chuyen-nghiep.md`
 - Font Việt hoá đi kèm: `references/font-viet-hoa-di-kem.md`
 - Âm thanh: `references/am-thanh.md`
+- Phương án A/B/C, trang chỉnh tay: `references/phuong-an-va-chinh-tay.md`
 - Video dài chia cho nhiều phiên phụ làm song song: skill hk-quy-trinh-du-an, `references/chia-doan-phien-phu.md`

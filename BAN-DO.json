@@ -193,14 +193,15 @@
    ]
   },
   "hk-motion": {
-   "viec": "Motion từ JSON (7 phần: nền, chữ, lớp, khối, chuyển, dựng, mẫu), chữ động nhanh, máy dựng web",
+   "viec": "Motion từ JSON (7 phần: nền, chữ, lớp, khối, chuyển, dựng, mẫu), chữ động nhanh, máy dựng web, phương án A/B/C cho từng cảnh, trang chỉnh tay kiểu CapCut",
    "goi": [
     "hk-chung"
    ],
    "dinh_dang": [
     "canh",
     "storyboard",
-    "chia-doan"
+    "chia-doan",
+    "brand"
    ]
   },
   "hk-thiet-ke": {
@@ -212,7 +213,9 @@
   },
   "hk-bao-cao-so-lieu": {
    "viec": "Bảng số liệu thành video báo cáo",
-   "goi": [],
+   "goi": [
+    "hk-chung"
+   ],
    "dinh_dang": [
     "canh"
    ]
@@ -221,6 +224,9 @@
    "viec": "Ducking, loudness, cắt lặng, SFX tự đặt",
    "goi": [
     "hk-chung"
+   ],
+   "dinh_dang": [
+    "brand"
    ]
   },
   "hk-phu-de": {
@@ -249,7 +255,7 @@
    ]
   },
   "hk-soat-motion": {
-   "viec": "Soát giật, tốc độ, chữ, vùng an toàn",
+   "viec": "Soát giật, tốc độ, chữ, vùng an toàn; soát từng khung quanh chỗ chuyển cảnh",
    "goi": [
     "hk-chung"
    ]
@@ -258,12 +264,16 @@
    "viec": "Cổng soát kỹ thuật, alpha, master",
    "goi": [
     "hk-chung"
+   ],
+   "dinh_dang": [
+    "brand"
    ]
   },
   "hk-xuat-nen-tang": {
-   "viec": "Một lệnh ra nhiều bản cho từng nền tảng",
+   "viec": "Một lệnh ra nhiều bản cho từng nền tảng; hoàn thiện một lượt (màu, logo, phụ đề, độ lớn tiếng, đổi khung)",
    "goi": [
-    "hk-chung"
+    "hk-chung",
+    "hk-phu-de"
    ],
    "dinh_dang": [
     "brand"
@@ -312,7 +322,7 @@
   "danh-sach-cat": "ds.json: đoạn, vào, ra, chuyển cảnh, LUT (hk-cat-ghep dựng; hk-dung-theo-mau, hk-phim-ai viết)",
   "chu-tung-tu": "<video>_chu.json: từng chữ có mốc s, e (hk-phu-de, hk-lam-gon-loi-noi)",
   "gop-y": "GOP_Y.md: góp ý theo mốc, cách xử lý (hk-quy-trinh-du-an viết; hk-thich-nghi đọc)",
-  "brand": "brand.json của dự án: màu, font, logo, phụ đề, âm thanh, xuất, thoi_quen (hk-thich-nghi điền sở thích đã học)",
+  "brand": "brand.json của dự án: màu, font, logo, LUT, phụ đề, chữ động, âm thanh, xuất, thoi_quen (hk-thich-nghi viết; script tự tìm cạnh file đang làm: hk-phu-de, hk-motion, hk-am-thanh, hk-xuat-file-qc, hk-xuat-nen-tang)",
   "chia-doan": "chia_doan/khung_chung.json + dNN/canh.json|ds.json: khung chung khoá và từng đoạn cho phiên phụ (hk-quy-trinh-du-an chia và ghép; đoạn theo định dạng của hk-motion, hk-cat-ghep)"
  }
 }

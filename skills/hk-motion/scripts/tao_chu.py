@@ -13,6 +13,8 @@ Hiệu ứng tiêu đề: nay (phóng to bật), truot (trượt từ trái), go
                    "nen_lt":"#E4002B","in_hoa":true}
 """
 import argparse, json, os, shutil, subprocess, sys, tempfile
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hk-chung"))
+import hk_chung as C  # noqa: E402  (thư viện dùng chung: skills/hk-chung)
 
 K = {"font": "Arial", "co": 120, "mau": "#FFFFFF", "mau_nhan": "#FFD400", "vien": "#000000", "do_vien": 6,
      "nen_lt": "#1E64FF", "in_hoa": False}
@@ -105,14 +107,13 @@ def main():
     ap.add_argument("--tu", type=float, default=0.0, help="giây bắt đầu hiện chữ trên video")
     ap.add_argument("--ra", required=True)
     ap.add_argument("--thu-muc-font", help="thư mục font riêng (font trong --kieu ghi theo TÊN font)")
+    ap.add_argument("--khong-brand", action="store_true", help="không tự đọc brand.json của dự án")
     a = ap.parse_args()
     if not shutil.which("ffmpeg"):
         sys.exit("Không thấy ffmpeg (Windows: winget install -e --id Gyan.FFmpeg | macOS: brew install ffmpeg).")
     k = dict(K)
-    if a.kieu:
-        with open(a.kieu, encoding="utf-8") as fh:
-            d = json.load(fh)
-        d = d.get("hieu_ung_chu", d)  # nhận cả brand.json của dự án (mục "hieu_ung_chu")
+    if a.kieu or not a.khong_brand:  # --kieu ghi rõ, hoặc tự tìm brand.json cạnh file ra / video nền (mục hieu_ung_chu)
+        _, d = C.brand_cho(a.ra, a.len, muc="hieu_ung_chu", file=a.kieu)
         k.update({x: y for x, y in d.items() if not x.startswith("_")})
     if a.len:
         o = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",

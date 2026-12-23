@@ -7,7 +7,9 @@ Mốc thường dùng cho MXH/YouTube: -14 LUFS tích hợp, true peak <= -1 dBT
   python do_loudness.py vao.wav --chuan ra.wav [--I -14 --TP -1.5]
 Chuẩn hoá 2 lượt (đo trước, truyền measured_* vào loudnorm) để kết quả sát mục tiêu, không bơm méo.
 """
-import argparse, json, re, subprocess, sys
+import argparse, json, os, re, subprocess, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hk-chung"))
+import hk_chung as C  # noqa: E402  (thư viện dùng chung: skills/hk-chung)
 
 
 
@@ -31,10 +33,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("files", nargs="+")
     ap.add_argument("--chuan", help="file ra sau khi chuẩn hoá (chỉ dùng với 1 file vào)")
-    ap.add_argument("--I", type=float, default=-14.0)
-    ap.add_argument("--TP", type=float, default=-1.5)
+    ap.add_argument("--I", type=float, help="LUFS mục tiêu (mặc định brand.json am_thanh.lufs, không có thì -14)")
+    ap.add_argument("--TP", type=float, help="true peak tối đa (mặc định brand.json am_thanh.true_peak, không có thì -1.5)")
     ap.add_argument("--LRA", type=float, default=11.0)
+    ap.add_argument("--khong-brand", action="store_true")
     a = ap.parse_args()
+    if a.I is None or a.TP is None:
+        _, b = (None, {}) if a.khong_brand else C.brand_cho(a.chuan or a.files[0], muc="am_thanh")
+        a.I = a.I if a.I is not None else float(b.get("lufs", -14.0))
+        a.TP = a.TP if a.TP is not None else float(b.get("true_peak", -1.5))
     for f in a.files:
         r = do(f, a.I, a.TP, a.LRA)
         canh = "" if float(r["input_tp"]) <= -1.0 else "  !! true peak > -1 dBTP"

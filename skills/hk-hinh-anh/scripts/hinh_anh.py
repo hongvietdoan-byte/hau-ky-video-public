@@ -464,13 +464,7 @@ def lenh_ai(a):
 # ----------------------------------------------------------------------------- xem, nguồn
 
 def _font(co):
-    p = C.file_font()
-    if p:
-        return ImageFont.truetype(p, co)
-    try:
-        return ImageFont.load_default(co)
-    except TypeError:
-        return ImageFont.load_default()
+    return C.font_pil(co)
 
 
 def to_xem(muc, ra, o=300):

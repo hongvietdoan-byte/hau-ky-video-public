@@ -109,11 +109,7 @@ def viet_cube(duong, gain, off, n=33):
                     fo.write(f"{v[0]:.6f} {v[1]:.6f} {v[2]:.6f}\n")
 
 
-def do_lufs(f):
-    p = subprocess.run(["ffmpeg", "-v", "info", "-nostats", "-i", f, "-vn", "-af", "ebur128", "-f", "null", "-"],
-                       capture_output=True, text=True, encoding="utf-8", errors="replace").stderr
-    m = re.findall(r"I:\s+(-?[\d.]+) LUFS", p)
-    return float(m[-1]) if m else None
+do_lufs = C.do_lufs
 
 
 def chinh_loudness(f, muc, tmp):

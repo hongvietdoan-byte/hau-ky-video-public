@@ -90,11 +90,7 @@ def sach(w):
 
 
 def chep(f, lang, model):
-    try:
-        from faster_whisper import WhisperModel
-    except ImportError:
-        sys.exit("Chưa có faster-whisper. Cài (sau khi người dùng đồng ý): python -m pip install faster-whisper")
-    m = WhisperModel(model, device="auto", compute_type="int8")
+    m = C.mo_whisper(model)
     segs, _ = m.transcribe(f, language=lang, word_timestamps=True)
     tu = []
     for s in segs:
@@ -395,15 +391,11 @@ def ma_emoji(s):
 
 # ---------------------------------------------------------------- burn
 def kich_thuoc(f):
+    """(rộng, cao) đã tính góc xoay của video điện thoại; None nếu không đọc được."""
     if not f or not shutil.which("ffprobe") or not os.path.exists(f):
         return None
-    try:
-        o = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
-                                     "stream=width,height", "-of", "csv=p=0", f], text=True).strip()
-        w, h = o.split(",")[:2]
-        return int(w), int(h)
-    except Exception:
-        return None
+    i = C.thong_tin(f, an_toan=True)
+    return (int(i["rong"]), int(i["cao"])) if i else None
 
 
 co_tieng = C.co_tieng
@@ -490,7 +482,9 @@ def main():
     ap.add_argument("--model", default="small")
     ap.add_argument("--mau", help="kiểu có tên trong references/kieu_mau.json, vd nay-vang")
     ap.add_argument("--kieu-chu", choices=KIEU_CHU)
-    ap.add_argument("--kieu", help="file json font/màu/viền riêng (nhận cả brand.json, mục phu_de)")
+    ap.add_argument("--kieu", help="file json font/màu/viền riêng (nhận cả brand.json, mục phu_de); bỏ trống thì tự tìm brand.json của dự án")
+    ap.add_argument("--khong-brand", action="store_true", help="không tự đọc brand.json của dự án")
+    ap.add_argument("--kt", help="dung: kích thước khung, vd 1080x1920 (thay cho --video)")
     ap.add_argument("--doc", action="store_true", help="ép khung dọc (mặc định tự nhận theo video)")
     ap.add_argument("--vi-tri", choices=["duoi", "giua", "tren"])
     ap.add_argument("--hai-dong", action="store_true", help="mỗi lần hiện tối đa hai dòng")
@@ -534,7 +528,7 @@ def main():
         goc = goc[:-4] if goc.endswith("_chu") else goc
         video = a.video
     tu = [x for x in tu if str(x.get("w", "")).strip()]
-    kt = kich_thuoc(video)
+    kt = tuple(int(x) for x in a.kt.lower().split("x")) if a.kt else kich_thuoc(video)
     doc = a.doc or (kt is not None and kt[1] > kt[0])
     if kt is None:
         kt = (1080, 1920) if doc else (1920, 1080)
@@ -545,10 +539,8 @@ def main():
         if a.mau not in mau:
             sys.exit("Không có kiểu " + a.mau + ". Có: " + ", ".join(mau))
         k.update({x: y for x, y in mau[a.mau].items() if x != "mo_ta"})
-    if a.kieu:
-        with open(a.kieu, encoding="utf-8") as fh:
-            d = json.load(fh)
-        d = d.get("phu_de", d)
+    if a.kieu or not a.khong_brand:  # --kieu ghi rõ, hoặc brand.json cạnh file đang làm (thư mục dự án)
+        _, d = C.brand_cho(a.vao, a.video, muc="phu_de", file=a.kieu)
         k.update({x: y for x, y in d.items() if not x.startswith("_")})
     if a.kieu_chu:
         k["kieu_chu"] = a.kieu_chu

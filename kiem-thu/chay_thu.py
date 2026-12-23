@@ -137,6 +137,7 @@ def mang2(d, kq):
     ct = os.path.join(d, "cong_thuc.json")
     chay(PY, tim("phan_tich_mau.py"), os.path.join(d, "c1.mp4"), "--ra", ct)
     kq["phan_tich_mau"] = bam_tep(ct, [d])
+    thu_nguon_them(d, kq)
 
 
 def mang3(d, kq):
@@ -169,6 +170,7 @@ def mang3(d, kq):
     uv = os.path.join(d, "ung_vien.json")
     chay(PY, tim("tim_doan_hay.py"), "tim", os.path.join(d, "noi.mp4"), "--ra", uv, "--dai", "2-4", "--so", "2")
     kq["tim_doan_hay"] = "ok" if os.path.exists(uv) else "không ra file"
+    thu_cat_dung_them(d, kq)
 
 
 def mang4(d, kq):
@@ -184,6 +186,8 @@ def mang4(d, kq):
         raise Loi("motion ra quá ít khung")
     kq["motion"] = bam_video(ra)
     kq["motion_khung"] = i["khung"]
+    if "phuong-an" in chay(PY, tim("motion.py"), "--help"):
+        phuong_an_va_chinh_tay(d, spec, kq)
     # chữ động nền trong suốt
     mov = os.path.join(d, "tieu_de.mov")
     chay(PY, tim("tao_chu.py"), "tieu-de", "CHUNG KẾT", "--hieu-ung", "nay", "--dai", "2", "--ra", mov)
@@ -198,6 +202,73 @@ def mang4(d, kq):
     bm = os.path.join(d, "bang_mau.json")
     chay(PY, tim("thiet_ke.py"), "bang-mau", "#ff4d00", "--ra", bm)
     kq["bang_mau"] = bam_tep(bm, [d])
+
+
+def phuong_an_va_chinh_tay(d, spec, kq):
+    """Phương án cho một cảnh (tờ so sánh, video cạnh nhau, chọn) và trang chỉnh tay (máy chủ: đọc, sửa, lưu, lệnh)."""
+    import urllib.request
+    pa = os.path.join(d, "pa.json")
+    j = json.load(open(spec, encoding="utf-8"))
+    j["canh"][0]["phuong_an"] = [{"ten": "B", "mo_ta": "nền sáng", "nen": "#f2efe8"},
+                                 {"ten": "C", "mo_ta": "camera đẩy", "camera": {"tu": {"zoom": 1}, "den": {"zoom": 1.2}}}]
+    json.dump(j, open(pa, "w", encoding="utf-8"), ensure_ascii=False)
+    chay(PY, tim("motion.py"), "phuong-an", pa, "--canh", "1")
+    for f in ("phuong_an_c01.jpg", "phuong_an_c01_nho.jpg", "phuong_an_c01.mp4"):
+        if not os.path.exists(os.path.join(d, f)):
+            raise Loi("phương án: thiếu " + f)
+    if probe(os.path.join(d, "phuong_an_c01.mp4"))["w"] < 3 * 100:
+        raise Loi("video so sánh phương án không đặt 3 bản cạnh nhau")
+    chay(PY, tim("motion.py"), "chon", pa, "--canh", "1", "--pa", "B")
+    c = json.load(open(pa, encoding="utf-8"))["canh"][0]
+    if c.get("nen") != "#f2efe8" or "phuong_an" in c or c.get("phuong_an_da_chon") != "B":
+        raise Loi("chọn phương án áp sai: %s" % sorted(c))
+    kq["phuong_an"] = "ok"
+    # trang chỉnh tay: chạy máy chủ thật trên một bản chép, thử các lệnh như trang gọi
+    ct = os.path.join(d, "ct.json")
+    shutil.copy(spec, ct)
+    p = subprocess.Popen([PY, tim("motion.py"), "chinh-tay", ct, "--khong-mo", "--cong", "8790"],
+                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8")
+    try:
+        f_dc = os.path.join(d, ".chinh_tay", "dia_chi.txt")
+        for _ in range(100):
+            if os.path.exists(f_dc):
+                break
+            time.sleep(0.1)
+        url = open(f_dc, encoding="utf-8").read().strip()
+        goc, ma = url.split("/?k=")
+        mo = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        lay = lambda duong: mo.open(goc + duong + ("&" if "?" in duong else "?") + "k=" + ma, timeout=30).read()  # noqa: E731
+        gui = lambda duong, du: json.loads(mo.open(urllib.request.Request(  # noqa: E731
+            goc + duong + "?k=" + ma, data=json.dumps(du).encode(), headers={"Content-Type": "application/json"}), timeout=60).read())
+        if b"chinh_tay.js" not in lay("/"):
+            raise Loi("trang chỉnh tay không trả trang")
+        tt = json.loads(lay("/api/du-lieu"))
+        if lay("/api/khung?t=0.5")[:2] != b"\xff\xd8":
+            raise Loi("trang chỉnh tay không vẽ được khung")
+        try:
+            mo.open(goc + "/api/du-lieu?k=sai", timeout=10)
+            raise Loi("trang chỉnh tay nhận lệnh khi sai mã")
+        except urllib.error.HTTPError as e:
+            if e.code != 403:
+                raise
+        s = tt["spec"]
+        s["canh"][0].setdefault("lop", []).append({"loai": "chu", "noi_dung": "Thử", "co": 60, "vi_tri": "giua"})
+        s["canh"][0]["lop"][-1]["vi_tri"] = [100, 120]
+        gui("/api/nhap", {"spec": s})
+        r = gui("/api/luu", {"spec": s})
+        if not r.get("thay_doi") or json.load(open(ct, encoding="utf-8"))["canh"][0]["lop"][-1]["vi_tri"] != [100, 120]:
+            raise Loi("trang chỉnh tay không lưu được vị trí mới")
+        if "thêm lớp" not in open(os.path.join(d, ".chinh_tay", "nhat_ky.md"), encoding="utf-8").read():
+            raise Loi("trang chỉnh tay không ghi nhật ký thay đổi")
+        gui("/api/lenh", {"noi_dung": "chữ cảnh 1 to hơn", "canh": 1, "t": 0.5})
+        if "chữ cảnh 1 to hơn" not in open(os.path.join(d, "LENH_CHO_CLAUDE.md"), encoding="utf-8").read():
+            raise Loi("trang chỉnh tay không ghi lệnh nhanh")
+        gui("/api/dong", {})
+        p.wait(timeout=20)
+    finally:
+        if p.poll() is None:
+            p.kill()
+    kq["chinh_tay"] = "ok"
 
 
 def mang5(d, kq):
@@ -227,6 +298,123 @@ def mang5(d, kq):
     kq["loi_chep"] = "ok"
     out = chay(PY, tim("do_loudness.py"), os.path.join(d, "c1.mp4"), ok=(0, 1, 2))
     kq["loudness"] = "ok" if out else "trống"
+    thu_am_thanh_phu_de_them(d, kq)
+
+
+def thieu_goi(lenh, goi):
+    """Script cần gói chưa cài: phải dừng bằng lời nhắn cài (hỏi người dùng trước), không văng lỗi Python."""
+    env = dict(os.environ, HF_HUB_OFFLINE="1")  # không chờ tải mô hình trong bài thử
+    p = subprocess.run([PY] + [str(x) for x in lenh], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                       env=env)
+    o = (p.stdout or "") + (p.stderr or "")
+    if p.returncode == 0:
+        return "có sẵn " + goi
+    if goi not in o:
+        return "báo không tải được mô hình"
+    if "Traceback" in o or (goi not in o and "mô hình" not in o):
+        raise Loi("%s thiếu %s mà không báo cách cài: %s" % (os.path.basename(str(lenh[0])), goi, o[-300:]))
+    return "báo cài " + goi
+
+
+def thu_nguon_them(d, kq):
+    """hk-hinh-anh (phần không cần mạng) và hk-loc-source tìm theo lời đã chép."""
+    ha = tim("hinh_anh.py")
+    th = os.path.join(d, "hinh")
+    os.makedirs(th, exist_ok=True)
+    chay(PY, ha, "nen", "--kieu", "toa-sang", "--mau", "#ff375f,#1a0010", "--ra", os.path.join(th, "nen.png"),
+         "--kt", "540x960")
+    from PIL import Image
+    im = Image.open(os.path.join(th, "nen.png"))
+    if im.size != (540, 960):
+        raise Loi("hinh_anh nen ra %s" % (im.size,))
+    Image.new("RGB", (400, 300), (40, 120, 200)).save(os.path.join(th, "anh2.png"))
+    chay(PY, ha, "xem", th, "--ra", os.path.join(d, "to_xem.jpg"))
+    if not os.path.isfile(os.path.join(d, "to_xem.jpg")):
+        raise Loi("hinh_anh xem không ra tờ xem")
+    chay(PY, ha, "nguon", th, "--ra", os.path.join(d, "NGUON_HINH.txt"))
+    kq["hinh_anh"] = "ok"
+    ng = os.path.join(d, "nguon")
+    os.makedirs(os.path.join(ng, "_loi"), exist_ok=True)
+    json.dump([{"s": 1.2, "e": 3.4, "text": "Trận chung kết bắt đầu lúc tám giờ"}, {"s": 4.0, "e": 5.0, "text": "Cảm ơn"}],
+              open(os.path.join(ng, "_loi", "c1.mp4.json"), "w", encoding="utf-8"), ensure_ascii=False)
+    out = chay(PY, tim("tim_loi.py"), ng, "chung ket", "--dem", "0.5")
+    if "0.70-3.90" not in out or "# 1 kết quả" not in out:
+        raise Loi("tim_loi không tìm được câu (không dấu): " + out[-200:])
+    kq["tim_loi"] = "ok"
+
+
+def thu_cat_dung_them(d, kq):
+    """cắt clip ngắn, đổi khung dọc (và bộ lọc cho hoàn thiện một lượt), dựng theo mẫu."""
+    uv = os.path.join(d, "ung_vien.json")
+    cl = os.path.join(d, "clips")
+    chay(PY, tim("cat_clip.py"), uv, "--chon", "1", "--ra", cl, "--doc", "mo", "--khong-hook")
+    h = sorted(glob.glob(os.path.join(cl, "*.mp4")))
+    if not h or (probe(h[0])["w"], probe(h[0])["h"]) != (1080, 1920):
+        raise Loi("cat_clip không ra clip 9:16")
+    kq["cat_clip"] = "ok"
+    dk = os.path.join(d, "doc.mp4")
+    chay(PY, tim("doi_khung.py"), os.path.join(d, "c1.mp4"), "--ra", dk, "--che-do", "chuyen-dong", "--kt", "360x640")
+    i = probe(dk)
+    if (i["w"], i["h"]) != (360, 640) or abs(i["dai"] - 4) > 0.1:
+        raise Loi("doi_khung ra %dx%d %.2fs" % (i["w"], i["h"], i["dai"]))
+    kq["doi_khung"] = bam_video(dk)
+    chay(PY, tim("doi_khung.py"), os.path.join(d, "c1.mp4"), "--ra", dk, "--che-do", "chuyen-dong", "--kt", "360x640",
+         "--chi-bo-loc")
+    bl = os.path.join(d, "doc_bo_loc.json")
+    xs = os.path.join(d, "xuat_bam")
+    json.dump({"doc-nho": {"w": 360, "h": 640, "vcodec": "h264", "crf": 18, "akbps": 128}},
+              open(os.path.join(d, "ps.json"), "w"))
+    chay(PY, tim("xuat_nen_tang.py"), os.path.join(d, "c1.mp4"), "--preset-file", os.path.join(d, "ps.json"),
+         "--preset", "doc-nho", "--khung-file", bl, "--ra", xs)
+    f2 = os.path.join(xs, "c1_doc-nho.mp4")
+    if not os.path.isfile(f2) or (probe(f2)["w"], probe(f2)["h"]) != (360, 640):
+        raise Loi("xuat_nen_tang --khung-file không ra bản dọc")
+    kq["doi_khung_mot_luot"] = "ok"
+    ct = os.path.join(d, "cong_thuc.json")
+    ra = os.path.join(d, "ap_mau.mp4")
+    chay(PY, tim("ap_mau.py"), ct, "--nguon", os.path.join(d, "c2.mp4"), os.path.join(d, "c3.mp4"),
+         "--dai", "3", "--giu-tieng-goc", "-6", "--ra", ra)
+    i = probe(ra)
+    if abs(i["dai"] - 3) > 0.25:
+        raise Loi("ap_mau ra %.2fs, cần 3s" % i["dai"])
+    kq["ap_mau"] = "ok"
+
+
+def thu_am_thanh_phu_de_them(d, kq):
+    """điểm cắt êm, SFX tự đặt, đóng phụ đề, chữ động, và hai script cần gói ngoài báo cài đúng cách."""
+    wav = os.path.join(d, "noi.wav")
+    ff("-i", os.path.join(d, "noi.mp4"), "-vn", "-ac", "1", wav)
+    out = chay(PY, tim("quiet_cut.py"), wav, "1.9", "2.4")
+    t = float(re.search(r"cắt tại (-?\d+\.\d+)", out).group(1))
+    if not 1.95 <= t <= 2.6:
+        raise Loi("quiet_cut chọn %.2fs, khoảng lặng ở 2.0-3.5s" % t)
+    kq["quiet_cut"] = "ok"
+    tv = os.path.join(d, "sfx", "whoosh")
+    os.makedirs(tv, exist_ok=True)
+    ff("-f", "lavfi", "-i", "anoisesrc=d=0.6:a=0.5,afade=t=in:d=0.2,afade=t=out:st=0.25:d=0.35", os.path.join(tv, "w1.wav"))
+    json.dump([{"t": 2.0, "loai": "whoosh", "db": -3}], open(os.path.join(d, "moc_sfx.json"), "w"))
+    sv = os.path.join(d, "c1_sfx.mp4")
+    chay(PY, tim("sfx_tu_dat.py"), os.path.join(d, "c1.mp4"), "--thu-vien", os.path.join(d, "sfx"), "--moc",
+         os.path.join(d, "moc_sfx.json"), "--ra", sv)
+    if abs(probe(sv)["dai"] - 4) > 0.1 or not probe(sv)["co_tieng"]:
+        raise Loi("sfx_tu_dat làm đổi độ dài hoặc mất tiếng")
+    kq["sfx_tu_dat"] = "ok"
+    ass = sorted(glob.glob(os.path.join(d, "noi*.ass")))[0]
+    pd = os.path.join(d, "noi_pd.mp4")
+    chay(PY, tim("phu_de.py"), "burn", os.path.join(d, "noi.mp4"), ass, "--ra", pd)
+    i = probe(pd)
+    if abs(i["dai"] - 6) > 0.1 or not i["co_tieng"]:
+        raise Loi("phu_de burn: %.2fs, tiếng %s" % (i["dai"], i["co_tieng"]))
+    kq["phu_de_burn"] = "ok"
+    tc = os.path.join(d, "tieu_de.mp4")
+    chay(PY, tim("tao_chu.py"), "tieu-de", "MÙA GIẢI MỚI", "--len", os.path.join(d, "c1.mp4"), "--dai", "2", "--ra", tc)
+    if not os.path.isfile(tc):
+        raise Loi("tao_chu không ra file")
+    kq["tao_chu"] = "ok"
+    kq["soat_loi_whisper"] = thieu_goi([tim("soat_loi_whisper.py"), wav], "faster-whisper")
+    ngan = os.path.join(d, "ngan.mp4")  # clip rất ngắn: máy có rembg thì tách người thật, không lâu
+    ff("-i", os.path.join(d, "noi.mp4"), "-t", "0.4", "-vf", "scale=320:180", "-an", "-c:v", "libx264", "-preset", "ultrafast", ngan)
+    kq["tach_nen"] = thieu_goi([tim("tach_nen.py"), ngan, "--ra", os.path.join(d, "m.mp4")], "rembg")
 
 
 def mang6(d, kq):
@@ -255,6 +443,36 @@ def mang7(d, kq):
     kq["cong_soat"] = "ok"
     chay(PY, tim("xuat_nen_tang.py"), src, "--preset", "xem-nhanh-30mb", ok=(0,), cwd=d)
     kq["xuat_nen_tang"] = "ok"
+    try:
+        sc = tim("soat_chuyen.py")
+    except Loi:
+        return
+    if os.path.exists(os.path.join(d, "ds.json")) and os.path.exists(os.path.join(d, "dung.mp4")):
+        out = chay(PY, sc, os.path.join(d, "dung.mp4"), "--spec", os.path.join(d, "ds.json"), ok=(0, 2))
+        if "0 lỗi nặng" not in out:
+            raise Loi("soát chuyển cảnh báo lỗi nặng trên bản cắt ghép sạch:\n" + out[-300:])
+    # một khung sót của clip cũ ngay sau chỗ cắt: phải bắt được là khung lạc
+    lac = os.path.join(d, "lac.mp4")
+    ff("-i", os.path.join(d, "c1.mp4"), "-i", os.path.join(d, "c2.mp4"), "-filter_complex",
+       "[0:v]trim=0:2,setpts=PTS-STARTPTS[a];[1:v]trim=0:0.0667,setpts=PTS-STARTPTS[b];"
+       "[0:v]trim=start=2.5:duration=0.034,setpts=PTS-STARTPTS[c];[1:v]trim=0.1:2,setpts=PTS-STARTPTS[e];"
+       "[a][b][c][e]concat=n=4:v=1[v]", "-map", "[v]", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", lac)
+    out = chay(PY, sc, lac, "--moc", "2.0", ok=(1,))
+    if "khung lạc" not in out or not os.path.exists(os.path.join(d, "lac_chuyen_nho.jpg")):
+        raise Loi("soát chuyển cảnh không bắt được khung lạc:\n" + out[-300:])
+    kq["soat_chuyen"] = "ok"
+    # alpha: nối đuôi trong suốt rồi soát từng khung phần đuôi
+    mov = os.path.join(d, "alpha.mov")
+    ff("-f", "lavfi", "-i", "color=c=red@0.0:s=320x180:r=25:d=2,format=yuva444p10le,geq=r='255':g='0':b='0':a='if(lt(X,160),255,0)'",
+       "-c:v", "prores_ks", "-profile:v", "4444", "-pix_fmt", "yuva444p10le", mov)
+    mov2 = os.path.join(d, "alpha_duoi.mov")
+    chay(PY, tim("them_duoi_trong_suot.py"), mov, mov2, "--duoi", "1.0")
+    if abs(probe(mov2)["dai"] - 3.0) > 0.08:
+        raise Loi("them_duoi_trong_suot ra %.2fs, cần 3s" % probe(mov2)["dai"])
+    out = chay(PY, tim("soat_alpha.py"), mov2, "--cuoi", "0.5", ok=(0, 1, 2))
+    if "100" not in out:
+        raise Loi("soat_alpha không thấy đuôi trong suốt: " + out[-300:])
+    kq["alpha"] = "ok"
 
 
 def mang8(d, kq):
@@ -365,10 +583,75 @@ def mang9(d, kq):
     b = json.load(open(os.path.join(du_an, "brand.json"), encoding="utf-8"))
     if b["logo"].get("nho_nhat_px") != 180 or b["phu_de"]["co"] != 60 or b["logo"]["vi_tri"] != "tren-trai":
         raise Loi("áp sở thích sai: %s" % b)
+    vong_hoc_ap_dung(d, du_an, b, kq)
     tn_chay("quen", "--het")
     if "Chưa học" not in tn_chay("xem"):
         raise Loi("quên hết nhưng vẫn còn sở thích")
     kq["thich_nghi"] = "ok"
+
+
+def vong_hoc_ap_dung(d, du_an, b, kq):
+    """Vòng học có khép không: mọi khoá sở thích hk-thich-nghi ghi vào brand.json phải được script đọc thật.
+    Đặt brand.json đủ khoá trong thư mục dự án rồi chạy từng skill KHÔNG truyền --kieu."""
+    env = dict(os.environ)
+    env.pop("HKV_KHONG_BRAND", None)
+
+    def ch(*lenh):
+        p = subprocess.run([PY] + [str(x) for x in lenh], capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", env=env, cwd=du_an)
+        if p.returncode not in (0, 1, 2):
+            raise Loi("%s lỗi: %s" % (os.path.basename(str(lenh[0])), (p.stderr or p.stdout)[-500:]))
+        return p.stdout
+    try:
+        from PIL import Image
+        Image.new("RGBA", (300, 120), (255, 0, 0, 255)).save(os.path.join(du_an, "logo_thu.png"))
+    except ImportError:
+        raise Loi("thiếu Pillow")
+    with open(os.path.join(du_an, "tong_thu.cube"), "w") as f:
+        f.write("LUT_3D_SIZE 2\n" + "".join("%d %d %d\n" % (r, g, 0) for b_ in (0, 1) for g in (0, 1) for r in (0, 1)))
+    b.update({"mau": {"chinh": "#12AB34", "nhan": "#3456CD"}, "font": {"tieu_de": "Anton"},
+              "phu_de": {"co": 100, "mau": "#00FF00", "font": "Be Vietnam Pro Bold", "le_duoi": 400},
+              "hieu_ung_chu": {"mau_nhan": "#FF00FF"}, "am_thanh": {"lufs": -20, "true_peak": -2},
+              "logo": {"file": "logo_thu.png", "nho_nhat_px": 240, "vi_tri": "duoi-trai", "le_px": 20},
+              "mau_anh": {"lut": "tong_thu.cube", "manh_lut": 1.0}, "xuat": {"preset": ["vuong-1x1"]}})
+    json.dump(b, open(os.path.join(du_an, "brand.json"), "w", encoding="utf-8"), ensure_ascii=False)
+    shutil.copy(os.path.join(d, "noi_chu.json"), os.path.join(du_an, "loi_chu.json"))
+    shutil.copy(os.path.join(d, "noi.mp4"), os.path.join(du_an, "sach.mp4"))
+    # phụ đề: cỡ, màu từ brand (khung dọc 1080x1920: cỡ 100 giữ nguyên)
+    ch(tim("phu_de.py"), "dung", "loi_chu.json", "--kt", "1080x1920")
+    ass = open(os.path.join(du_an, "loi.ass"), encoding="utf-8-sig").read()
+    if "Style: Chinh,Be Vietnam Pro Bold,100,&H0000FF00" not in ass:
+        raise Loi("phụ đề không lấy kiểu từ brand.json: " + [x for x in ass.splitlines() if x.startswith("Style:")][0])
+    # motion và mẫu web: màu chính, font tiêu đề đè lên chủ đề
+    ma = ("import sys,json; sys.path.insert(0, %r); import motion_dung as M; D = M.Dung(sys.argv[1], 'nhap'); "
+          "print(json.dumps([D.ctx['cd']['mau']['nhan'], D.ctx['cd']['mau']['nhan_2'], D.ctx['cd']['font']['tieu_de']]))"
+          % os.path.dirname(tim("motion_dung.py")))
+    json.dump({"khung": {"rong": 320, "cao": 180, "fps": 10}, "canh": [{"dai": 1, "lop": []}]},
+              open(os.path.join(du_an, "canh_thu.json"), "w"))
+    out = ch("-c", ma, "canh_thu.json")
+    if json.loads(out.strip().splitlines()[-1]) != ["#12AB34", "#3456CD", "Anton"]:
+        raise Loi("motion không đè màu/font từ brand.json: " + out[-200:])
+    # cổng soát: mục tiêu độ lớn tiếng từ brand
+    out = ch(tim("cong_soat.py"), "sach.mp4")
+    if "mục tiêu -20" not in out:
+        raise Loi("cổng soát không lấy LUFS từ brand.json: " + out[-300:])
+    # hoàn thiện một lượt: preset, logo, LUT, độ lớn tiếng từ brand
+    out = ch(tim("xuat_nen_tang.py"), "sach.mp4", "--hoan-thien", "--phu-de", "loi_chu.json", "--ra", "xuat_thu")
+    f = os.path.join(du_an, "xuat_thu", "sach_vuong-1x1.mp4")
+    if not os.path.isfile(f) or "logo" not in out or "phụ đề" not in out:
+        raise Loi("hoàn thiện một lượt không dùng brand.json: " + out[-300:])
+    i = probe(f)
+    if (i["w"], i["h"]) != (1080, 1080) or abs(i["dai"] - 6) > 0.1:
+        raise Loi("hoàn thiện: %dx%d %.2fs" % (i["w"], i["h"], i["dai"]))
+    lufs = chay(PY, "-c", "import sys; sys.path.insert(0, %r); import hk_chung as C; print(C.do_lufs(%r))"
+                % (os.path.join(GOC, "skills", "hk-chung"), f)).strip()
+    if abs(float(lufs) + 20) > 1.0:
+        raise Loi("hoàn thiện: độ lớn tiếng %s LUFS, brand.json đặt -20" % lufs)
+    px = subprocess.run(["ffmpeg", "-v", "error", "-ss", "3", "-i", f, "-frames:v", "1", "-vf",
+                         "crop=8:8:60:1000", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
+    if not px or not (px[0] > 200 and px[1] < 60 and px[2] < 60):
+        raise Loi("hoàn thiện: không thấy logo ở góc dưới trái (%s)" % list(px[:3]))
+    kq["vong_hoc"] = "khép: phụ đề, motion, soát, xuất đọc brand.json"
 
 
 MANG = {1: mang1, 2: mang2, 3: mang3, 4: mang4, 5: mang5, 6: mang6, 7: mang7, 8: mang8, 9: mang9}
@@ -388,6 +671,7 @@ def main():
     for c in ("ffmpeg", "ffprobe"):
         if not shutil.which(c):
             sys.exit("Thiếu %s: chạy skill hk-moi-truong trước." % c)
+    os.environ["HKV_KHONG_BRAND"] = "1"  # kết quả không phụ thuộc brand.json nằm đâu đó trên máy; bài thử brand tự bật lại
     d = tempfile.mkdtemp(prefix="hkv_thu_")
     tao_du_lieu(d)
     ket = {}

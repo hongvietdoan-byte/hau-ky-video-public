@@ -47,11 +47,7 @@ def doc(p):
         return json.load(f)
 
 
-def ghi(p, d):
-    tam = p + ".tam"
-    with open(tam, "w", encoding="utf-8") as f:
-        json.dump(d, f, ensure_ascii=False, indent=1)
-    os.replace(tam, p)
+ghi = C.ghi_json
 
 
 def so(x):
@@ -101,46 +97,15 @@ class Khung:
 
 # ----------------------------------------------------------------------------- dòng thời gian
 
-def chuyen_canh(c):
-    """(kiểu, độ dài) của chuyển cảnh vào một cảnh motion, như máy dựng hiểu."""
-    cc = c.get("chuyen_canh") or {}
-    cc = cc if isinstance(cc, dict) else {"kieu": cc}
-    k = cc.get("kieu", "cat")
-    return k, (0.0 if k == "cat" else float(cc.get("dai", 0.45)))
+chuyen_canh = C.chuyen_canh_motion
+tl_motion = C.tl_motion
+chuyen_cat = C.chuyen_cat
+dai_cat = C.dai_cat
+tl_cat = C.tl_cat
 
 
 def dai_canh(c):
     return float(c.get("dai", 3))
-
-
-def tl_motion(ds):
-    """Mốc bắt đầu mỗi cảnh và tổng thời lượng (cảnh sau chồng lên cảnh trước đúng bằng thời lượng chuyển cảnh)."""
-    t, bd = 0.0, []
-    for i, c in enumerate(ds):
-        d = chuyen_canh(c)[1] if i > 0 else 0.0
-        b = max(t - d, 0.0)
-        bd.append(b)
-        t = b + dai_canh(c)
-    return bd, t
-
-
-def chuyen_cat(d):
-    k = d.get("chuyen", "cat")
-    return k, (0.0 if k == "cat" else float(d.get("dai_chuyen", 0.3)))
-
-
-def dai_cat(d):
-    return (float(d["ra"]) - float(d["vao"])) / float(d.get("toc", 1.0))
-
-
-def tl_cat(ds):
-    t, bd = 0.0, []
-    for i, d in enumerate(ds):
-        o = chuyen_cat(d)[1] if i > 0 else 0.0
-        b = max(t - o, 0.0)
-        bd.append(b)
-        t = b + dai_cat(d)
-    return bd, t
 
 
 def dai_noi_bo(loai, ds):
@@ -190,9 +155,7 @@ def loi_kich_ban(sb, i):
 
 def doc_chu_de(goc, goc_du_an):
     try:
-        sys.path.insert(0, MOTION_DIR)
-        from motion_nen import doc_chu_de_spec, CHU_DE_MAC_DINH  # noqa: E402
-        return doc_chu_de_spec(goc.get("chu_de", CHU_DE_MAC_DINH), goc_du_an)
+        return C.chu_de(goc.get("chu_de", C.CHU_DE_MAC_DINH), goc_du_an)
     except Exception:
         return None
 

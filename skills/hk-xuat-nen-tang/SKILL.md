@@ -27,6 +27,16 @@ python scripts/xuat_nen_tang.py ban.mp4 --preset-file preset_cua_toi.json --pres
 | xem-nhanh-30mb | 1280x720 | bitrate tính theo dung lượng mục tiêu |
 | master-prores / master-alpha | giữ nguyên | ProRes 422 HQ / 4444 có alpha |
 
+## Hoàn thiện một lượt (nên dùng cho bản giao)
+
+Từ **bản sạch không chữ** (sau cắt ghép, VFX), một lệnh làm màu, logo, phụ đề đúng cỡ từng khung, chuẩn độ lớn tiếng, đổi khung và mã hoá **một lần cho mỗi nền tảng** (thay vì 5 đến 6 lần nén lại qua từng skill: nhanh hơn, không mất chất lượng dần):
+
+```
+python scripts/xuat_nen_tang.py ban_sach.mp4 --hoan-thien --phu-de loi_chu.json --ra xuat
+```
+
+`--hoan-thien` lấy mặc định từ `brand.json` của dự án (`mau_anh.lut`, `manh_lut`, `logo.*`, `am_thanh.lufs`, `xuat.preset`); ghi rõ thì thắng: `--lut`, `--manh-lut`, `--logo`, `--logo-vi-tri`, `--logo-px`, `--lufs`, `--phu-de x_chu.json|x.ass`, `--phu-de-mau nay-vang`. Bản dọc bám mặt: `doi_khung.py ... --chi-bo-loc` rồi `--khung-file x_bo_loc.json`. Emoji của phụ đề và chữ sau người vẫn đóng bằng hk-phu-de `burn`. Chi tiết: `references/hoan-thien-mot-luot.md`.
+
 ## Đổi khung (`--khung`)
 
 - `mo` (mặc định): hình gốc ở giữa, nền là chính nó phóng to + làm mờ. An toàn cho mọi cảnh, nhưng hình chính nhỏ.
@@ -47,3 +57,4 @@ Chạy cổng soát cho từng bản (skill hk-xuat-file-qc, `cong_soat.py`): lo
 
 Chi tiết nằm trong `references/` của skill này; chỉ mở file của phần đang làm:
 - File preset riêng: `references/file-preset-rieng.md`
+- Hoàn thiện một lượt (thứ tự lọc, brand.json, đổi khung bám mặt): `references/hoan-thien-mot-luot.md`

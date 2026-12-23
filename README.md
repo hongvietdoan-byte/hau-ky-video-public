@@ -1,6 +1,6 @@
 # hau-ky-video: bộ skill dựng và hậu kỳ video cho Claude Code
 
-Bản 0.8.2 (22/12/2026). 22 skill chia 9 mảng, **mỗi skill dùng riêng được**, không gắn thương hiệu, **không cần phần mềm dựng nào** (không Premiere, không After Effects). Chạy trên Windows, macOS, Linux. Người dùng không cần biết dựng: đưa thư mục clip hoặc một kịch bản, nói muốn video kiểu gì, rồi xem bản nháp và góp ý; Claude làm phần còn lại, tự soát lỗi trước khi gửi.
+Bản 0.9.1 (23/12/2026). 22 skill chia 9 mảng, **mỗi skill dùng riêng được**, không gắn thương hiệu, **không cần phần mềm dựng nào** (không Premiere, không After Effects). Chạy trên Windows, macOS, Linux. Người dùng không cần biết dựng: đưa thư mục clip hoặc một kịch bản, nói muốn video kiểu gì, rồi xem bản nháp và góp ý; Claude làm phần còn lại, tự soát lỗi trước khi gửi.
 
 ## Bắt đầu nhanh cho người không chuyên
 
@@ -85,6 +85,10 @@ Bản đồ đầy đủ (skill nào gọi skill nào, việc còn chờ từng 
 ### Video motion từ kịch bản
 kịch bản → `hk-kich-ban` (chia cảnh, thời lượng, khớp giọng/nhạc) → `hk-hinh-anh` (ảnh, b-roll có giấy phép, hình tự vẽ, tách lớp 2.5D) → `hk-motion` (chọn một trong 11 mẫu và một chủ đề, Claude chỉnh từng cảnh, thêm khối biểu đồ/thanh tên/nút đăng ký, xem ảnh nhanh, dựng nháp rồi bản cuối) → `hk-soat-motion` (sửa đến khi không còn lỗi nặng và điểm thiết kế từ 80) → `hk-phu-de` nếu cần phụ đề lời đọc.
 
+**Mới ở 0.9.1** (soát lại toàn bộ code và quy trình): bản xuất cuối làm màu, logo, phụ đề riêng từng khung, chuẩn độ lớn tiếng và đổi khung (cả bám mặt) trong **một lần mã hoá** mỗi nền tảng (`xuat_nen_tang.py --hoan-thien`, thay cho 5 đến 6 lần nén lại qua từng skill); script tự tìm `brand.json` của dự án nên sở thích hk-thich-nghi học được có tác dụng thật (phụ đề, chữ động, màu và font motion, mẫu web, độ lớn tiếng, logo, LUT, preset); mẫu web nhận file chủ đề riêng; hàm trùng gom về hk-chung (đọc video có góc xoay của điện thoại, chủ đề, font, ghi JSON, đo LUFS, mở Whisper); khối motion mỗi loại một hàm; bộ chạy thử phủ thêm 12 script và cả vòng học. Sửa lỗi: tìm ffmpeg trên Windows khi không có trong PATH bị văng lỗi; `phu_de.py burn` bị lỗi tên hàm; Whisper không tải được mô hình thì báo rõ thay vì văng lỗi.
+
+**Mới ở 0.9.0** (học từ cách làm video bằng Claude có app chỉnh tay riêng, đưa thẳng vào bộ skill): `hk-soat-motion/scripts/soat_chuyen.py` đọc từng khung quanh mỗi chỗ chuyển cảnh (lấy mốc từ file cảnh, danh sách cắt, mốc nhập tay hoặc tự dò) và bắt khung lạc (sót khung cảnh cũ, nháy), khựng, giật giữa lúc chuyển, cắt lệch mốc, khung đen trắng không chủ ý, kèm tờ duyệt mỗi chỗ chuyển một hàng; `motion.py phuong-an` dựng 2 đến 4 phương án của một cảnh (khoá `phuong_an` trong canh.json, mỗi phương án chỉ ghi phần khác) ra tờ so sánh và video chạy cạnh nhau, `motion.py chon` áp phương án đã chọn; `motion.py chinh-tay` mở trang chỉnh tay kiểu CapCut trong trình duyệt trên máy (kéo chữ, icon, khối trên khung xem trước do chính máy dựng vẽ, đổi cỡ, màu, font, hiệu ứng, mốc hiện tắt trên dòng thời gian, nền, chuyển cảnh, hoàn tác), bấm Lưu là ghi thẳng vào canh.json kèm nhật ký thay đổi cho Claude đọc, ô Lệnh nhanh ghi việc cho Claude vào `LENH_CHO_CLAUDE.md`. Trang tự viết, không thư viện ngoài, chỉ chạy ở 127.0.0.1 với mã riêng. Hướng dẫn: `hk-motion/references/phuong-an-va-chinh-tay.md`.
+
 **Mới ở 0.8.2** (chia video cho nhiều phiên phụ): `hk-quy-trinh-du-an/scripts/chia_doan.py` khoá khung chung của cả video (khung, chủ đề, font, màu, nhịp nhạc, âm thanh, chuyển cảnh nối đoạn, thời lượng từng đoạn), chia file cảnh motion hoặc danh sách cắt thành các đoạn, viết giao việc cho từng đoạn; tác tử phụ mới `hk-lam-doan` làm một đoạn, tự kiểm với khung chung và xem ảnh duyệt đúng như khi đã ghép; phiên chính ghép thành một file, dựng một lần (máy dựng vẫn song song theo cảnh, dùng lại cảnh không đổi) và soát chỗ nối giữa các đoạn (nhảy sáng, màu, âm lượng). Nhạc, màu tổng, phụ đề vẫn làm một lần trên cả video. Hướng dẫn: `hk-quy-trinh-du-an/references/chia-doan-phien-phu.md`.
 
 **Mới ở 0.8.1** (tiết kiệm token và ngữ cảnh của phiên Claude Code): mô tả 22 skill, phần Claude Code nạp vào mọi phiên, gọn từ 14.792 còn 5.536 ký tự (cả 3 tác tử phụ: 5.970), mô tả hk-motion không còn vượt giới hạn 1.024 ký tự; thân SKILL.md chia hai tầng, cả bộ từ 100.418 còn 60.826 ký tự, mỗi skill dưới 4.000 (hk-motion từ 13.654), chi tiết dời sang `references/` chỉ đọc khi cần; `hk-phu-de/scripts/loi_chep.py` xem lời chép theo câu và sửa theo dòng hoặc thay cả bài (1.500 chữ: đọc khoảng 6.600 ký tự thay vì 63.000), file lời chép ghi gọn mỗi chữ một dòng; soát motion in tối đa 15 lỗi nặng và 8 lưu ý (đủ trong file .txt), `motion.py mau` in gọn; ảnh lưới, tờ duyệt có thêm bản `_nho.jpg` rộng 800 px cho Claude tự soát; `vong_gop_y.py trang-thai` và `ghi-tiep` để mở phiên mới chỉ cần khoảng 10 dòng; 3 tác tử phụ đi kèm (`agents/`: lọc source nhiều clip, đọc clip mẫu, soát nhiều bản xuất) và hướng dẫn chạy nền (`hk-quy-trinh-du-an/references/tiet-kiem-ngu-canh.md`); `kiem-thu/do_token.py` đo và chặn khi bộ skill phình lại. Kết quả dựng giống hệt 0.8.0.
@@ -139,6 +143,18 @@ Khoá API (Pexels, Pixabay miễn phí cho ảnh và video b-roll; OpenAI/Gemini
 Đường cong và thời lượng chuyển động: Material Design 3 (`@material/web`, Apache-2.0), IBM Carbon (`@carbon/motion`, Apache-2.0), Open Props (MIT). Lò xo: tự viết theo công thức dao động tắt dần. Màu: Radix Colors (MIT), d3-scale-chromatic (ISC), bảng Okabe-Ito. Màu tạo từ màu thương hiệu tính bằng OKLCH (công thức công khai). Không chép mã nguồn của thư viện nào; đã kiểm giấy phép từng gói trên npm.
 
 ## Đã chạy thử (ffmpeg 6.1.1, Python 3.13, Pillow 13, trên Linux; clip và âm thanh tổng hợp)
+
+**Bản 0.9.1:**
+- So với 0.9.0 trên cùng máy: đầu ra 9 mảng giống hệt, mã băm khung 26 file cảnh motion giống hệt (đủ 18 loại khối).
+- Hoàn thiện một lượt, clip thử 6 giây 1080p ra YouTube và TikTok có màu, logo, phụ đề: khoảng 19 giây với 2 lần mã hoá, so với khoảng 31 giây và 6 lần theo chuỗi cũ (máy 4 nhân). Độ lớn tiếng ra đúng mục tiêu, LUT pha 60% ra đúng màu giữa, đổi khung bám chuyển động trong cùng lượt giống bản dựng riêng.
+- Vòng học: brand.json đủ khoá trong thư mục dự án, không truyền cờ nào: phụ đề lấy cỡ và màu, motion lấy màu chính và font, cổng soát lấy LUFS, bản xuất lấy preset, logo, LUT, LUFS.
+- Chưa thử: Windows và Mac thật (lỗi tìm ffmpeg trên Windows mới sửa theo mã, chưa chạy trên Windows).
+
+**Bản 0.9.0:**
+- `soat_chuyen.py`: bản motion và bản cắt ghép sạch không báo lỗi; một khung sót của clip cũ ngay sau chỗ cắt bị bắt là khung lạc (lỗi nặng), cả khi tự dò mốc.
+- Phương án: cảnh có 3 phương án ra tờ so sánh và video 3 bản cạnh nhau; chọn B áp đúng nền, bỏ danh sách; thêm phương án vào cảnh không làm cảnh bị dựng lại.
+- Trang chỉnh tay chạy thật trong Electron trên màn hình ảo: kéo chấm dời chữ đúng số px, kéo mép thanh đổi lúc tắt, thêm chữ rồi hoàn tác, lưu ghi file và nhật ký, khung xem trước vẽ lại theo bản sửa, không lỗi trong trang; máy chủ từ chối khi sai mã, sai Host hoặc Origin lạ.
+- Chưa thử: trang chỉnh tay trên Chrome, Safari, Edge thật của Windows và Mac; video mẫu không nghe được tiếng nên chỉ học từ hình.
 
 **Bản 0.8.2:**
 - Chia rồi ghép lại không sửa gì: file cảnh motion ghép ra giống hệt file gốc; danh sách cắt 6 clip chia 2 đoạn rồi ghép ra video cùng mã băm với dựng thẳng.

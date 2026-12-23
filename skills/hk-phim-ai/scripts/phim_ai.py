@@ -45,11 +45,7 @@ def doc_json(p):
         return json.load(f)
 
 
-def ghi_json(p, d):
-    tam = p + ".tam"
-    with open(tam, "w", encoding="utf-8") as f:
-        json.dump(d, f, ensure_ascii=False, indent=1)
-    os.replace(tam, p)
+ghi_json = C.ghi_json
 
 
 def ma_shot(s):
@@ -102,12 +98,7 @@ def khung_tu_sb(sb, ti_le):
 
 # ---------------------------------------------------------------- tờ storyboard (mục 10)
 def _font(co, dam=False):
-    from PIL import ImageFont
-    ten = "BeVietnamPro-Bold.ttf" if dam else "BeVietnamPro-Regular.ttf"
-    try:
-        return ImageFont.truetype(os.path.join(FONT_DIR, ten), co)
-    except Exception:
-        return ImageFont.load_default()
+    return C.font_pil(co, "BeVietnamPro-Bold.ttf" if dam else "BeVietnamPro-Regular.ttf")
 
 
 def _xuong_dong(d, chu, f, rong, toi_da):

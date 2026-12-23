@@ -21,6 +21,8 @@ import os
 import re
 import sys
 import urllib.request
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hk-chung"))
+import hk_chung as C  # noqa: E402  (thư viện dùng chung: skills/hk-chung)
 import zipfile
 import xml.etree.ElementTree as ET
 
@@ -76,9 +78,7 @@ def doc_so(x):
     return (-v if am else v), dv, min(le, 2)
 
 
-def fmt_so(v, le=0):
-    s = "{:,.{n}f}".format(float(v), n=max(0, int(le)))
-    return s.replace(",", "_").replace(".", ",").replace("_", ".")
+fmt_so = C.fmt_so
 
 
 def fmt_pt(x):

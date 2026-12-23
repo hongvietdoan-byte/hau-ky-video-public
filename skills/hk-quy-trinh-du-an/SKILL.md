@@ -28,7 +28,7 @@ Cần ffmpeg, Python 3.9+ (skill hk-moi-truong; chỉ cài khi người dùng đ
 
 - Mọi thao tác là script đánh số `_lam_viec/pNNN_ten.py|sh`; sửa thì tạo số mới, không ghi đè. Bản dựng mô tả bằng dữ liệu (danh sách cắt, mốc chữ, mốc SFX): sửa góp ý là sửa dữ liệu rồi chạy lại.
 - Nháp nhỏ (540 đến 720p) cho vòng đầu; bản đủ khi nhịp, bố cục đã ổn.
-- **Giao nhiều khung** (16:9 và 9:16): lọc source → cắt ghép → màu, VFX → **bản sạch không chữ** → âm thanh → đổi khung từng nền tảng → chữ, phụ đề **riêng cho từng khung** → soát từng file. Đóng chữ vào bản ngang rồi mới đổi dọc thì chữ bị co hoặc bị cắt.
+- **Bản giao**: lọc source → cắt ghép → VFX → **bản sạch không chữ** → âm thanh → `xuat_nen_tang.py --hoan-thien` (màu, logo, phụ đề từng khung, tiếng, đổi khung: nén một lần mỗi nền tảng) → soát từng file. Đóng chữ vào bản ngang rồi đổi dọc thì chữ bị cắt.
 
 ## 4. Phiên bản & vòng góp ý
 

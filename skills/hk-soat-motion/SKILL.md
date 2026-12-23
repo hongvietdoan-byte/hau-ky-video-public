@@ -1,6 +1,6 @@
 ---
 name: hk-soat-motion
-description: Soát video motion trước khi giao: giật khung, tốc độ, chữ đủ thời gian đọc, cỡ chữ, vùng an toàn TikTok Reels, tương phản, chớp sáng; chấm điểm thiết kế; tờ duyệt khoanh lỗi. Dùng sau khi hk-motion dựng xong hoặc khi nhắc soát, QC motion, có giật không, chữ có bị che không.
+description: Soát video motion trước khi giao: giật khung, khung lạc ở chỗ chuyển cảnh, tốc độ, chữ đủ thời gian đọc, cỡ chữ, vùng an toàn TikTok Reels, tương phản, chớp sáng; tờ duyệt khoanh lỗi. Dùng sau khi hk-motion dựng xong hoặc khi nhắc soát, QC motion, có giật không, chữ bị che không.
 ---
 
 # Soát motion
@@ -13,6 +13,13 @@ python scripts/soat_motion.py video.mp4 [--nen-tang doc-mxh|youtube|khong] [--ba
 - Tự đọc `video_motion_log.json` nếu có (hk-motion ghi khi dựng) để soát chữ, vùng an toàn, tốc độ từng lớp. Video bất kỳ vẫn soát được phần giật, tốc độ, đứng hình, kỹ thuật.
 - Ra: `video_soat.txt` (đọc được ngay), `video_soat.json`, tờ duyệt `video_soat.jpg` (khung giữa mỗi cảnh + khung lỗi viền đỏ, khung xanh là vùng an toàn và cột nút bấm của app dọc), `--ban-xem` thêm bản 540p nhẹ để gửi duyệt.
 - Mã thoát: 0 đạt, 1 có lỗi nặng, 2 chỉ có lưu ý.
+
+## Soát kỹ từng chỗ chuyển cảnh
+
+```
+python scripts/soat_chuyen.py video.mp4 [--spec canh.json|ds.json] [--moc 3.2,7.5]
+```
+Đọc từng khung quanh mỗi chỗ chuyển (từ file cảnh, mốc nhập tay, hoặc tự dò chỗ cắt) và bắt: khung lạc (sót khung cảnh cũ, nháy: lỗi nặng), khựng, giật giữa lúc chuyển, cắt lệch mốc, khung đen hoặc trắng không chủ ý. Ra tờ `video_chuyen.jpg` (mỗi chỗ chuyển một hàng, khung lỗi viền đỏ) và `video_chuyen.json`. Chạy sau `soat_motion.py` cho mọi bản có chuyển cảnh, cả bản cắt ghép.
 
 ## Cách dùng kết quả
 

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chỉnh tay video</title>
+<link rel="stylesheet" href="chinh_tay.css">
+</head>
+<body>
+<header>
+  <div class="ten"><b>Chỉnh tay</b> <span id="ten-file"></span></div>
+  <div id="trang-thai" class="trang-thai">Đang tải</div>
+  <div class="nut-nhom">
+    <button id="nut-hoan-tac" title="Ctrl+Z">Hoàn tác</button>
+    <button id="nut-lam-lai" title="Ctrl+Shift+Z">Làm lại</button>
+    <button id="nut-huy">Bỏ thay đổi</button>
+    <button id="nut-luu" class="chinh" title="Ctrl+S">Lưu</button>
+    <button id="nut-dong">Đóng</button>
+  </div>
+</header>
+<main>
+  <aside class="trai">
+    <h3>Cảnh</h3>
+    <div id="ds-canh" class="ds"></div>
+    <h3>Lớp của cảnh <span id="so-canh-chon"></span></h3>
+    <div id="ds-lop" class="ds"></div>
+    <div class="nut-hang">
+      <button id="nut-them-chu">+ Chữ</button>
+      <button id="nut-nhan-doi" title="Nhân đôi lớp">Nhân đôi</button>
+      <button id="nut-len" title="Đưa lên trên">Lên</button>
+      <button id="nut-xuong" title="Đưa xuống dưới">Xuống</button>
+      <button id="nut-xoa" class="nguy">Xoá</button>
+    </div>
+  </aside>
+  <section class="giua">
+    <div id="khung-ngoai" class="khung-ngoai">
+      <div id="khung" class="khung">
+        <img id="anh" alt="khung xem trước">
+        <div id="lop-phu" class="lop-phu"></div>
+      </div>
+    </div>
+    <div class="dieu-khien">
+      <button id="nut-phat">Phát</button>
+      <span id="gio" class="gio">00:00.00</span>
+      <span class="goi-y">Kéo chấm để dời lớp. Mũi tên: nhích 2 px, Shift: 20 px.</span>
+    </div>
+    <div class="lenh">
+      <input id="o-lenh" placeholder="Lệnh nhanh cho Claude, vd: đổi mọi chữ khoá sang màu trắng, cảnh 3 chữ to hơn">
+      <button id="nut-lenh">Gửi cho Claude</button>
+    </div>
+  </section>
+  <aside class="phai">
+    <h3 id="tieu-de-thuoc-tinh">Thuộc tính</h3>
+    <div id="thuoc-tinh"></div>
+    <h3>Cảnh <span id="so-canh-tt"></span></h3>
+    <div id="thuoc-tinh-canh"></div>
+  </aside>
+</main>
+<footer>
+  <div id="dong-tg" class="dong-tg">
+    <div id="thuoc" class="thuoc"></div>
+    <div id="hang-canh" class="hang-canh"></div>
+    <div id="hang-lop" class="hang-lop"></div>
+    <div id="dau-phat" class="dau-phat"></div>
+  </div>
+</footer>
+<div id="bao" class="bao"></div>
+<script src="chinh_tay.js"></script>
+</body>
+</html>

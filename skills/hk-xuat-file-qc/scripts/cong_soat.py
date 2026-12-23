@@ -27,8 +27,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("file")
     ap.add_argument("--kt"); ap.add_argument("--fps", type=float)
-    ap.add_argument("--lufs", type=float, default=-14); ap.add_argument("--sai-lufs", type=float, default=1.0)
-    ap.add_argument("--tp", type=float, default=-1.0)
+    ap.add_argument("--lufs", type=float, help="mặc định brand.json am_thanh.lufs, không có thì -14")
+    ap.add_argument("--sai-lufs", type=float, default=1.0)
+    ap.add_argument("--tp", type=float, help="mặc định brand.json am_thanh.true_peak, không có thì -1.0")
+    ap.add_argument("--khong-brand", action="store_true")
     ap.add_argument("--toi-da-mb", type=float)
     ap.add_argument("--im-toi-da", type=float, default=2.0, help="khoảng im lặng dài hơn (giây) bị báo")
     ap.add_argument("--den-toi-da", type=float, default=0.3, help="đoạn đen dài hơn (giây) bị báo")
@@ -36,6 +38,10 @@ def main():
     ap.add_argument("--cho-phep-den", help="danh sách khoảng cho phép đen: a,b;c,d")
     ap.add_argument("--alpha-cuoi", type=float, help="yêu cầu số giây trong suốt hoàn toàn ở cuối")
     a = ap.parse_args()
+    if a.lufs is None or a.tp is None:
+        _, b = (None, {}) if a.khong_brand else C.brand_cho(a.file, muc="am_thanh")
+        a.lufs = a.lufs if a.lufs is not None else float(b.get("lufs", -14))
+        a.tp = a.tp if a.tp is not None else float(b.get("true_peak", -1.0))
     can("ffmpeg"); can("ffprobe")
     d = json.loads(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries",
         "stream=codec_type,codec_name,width,height,r_frame_rate,pix_fmt,duration,sample_rate,channels:format=duration,size",

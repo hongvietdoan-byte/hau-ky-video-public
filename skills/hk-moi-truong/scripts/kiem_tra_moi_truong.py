@@ -28,7 +28,7 @@ def tim_ffmpeg(ten):
             if os.path.isfile(c):
                 return c
     if HDH == "Windows":  # vị trí winget/choco hay đặt
-        for g in (os.path.expandvars(r"%LOCALAPPDATA%\Microsoft\WinGet\Packages\Gyan.FFmpeg*\ffmpeg-*\bin\%s.exe" % ten),
+        for g in (os.path.expandvars(r"%LOCALAPPDATA%\Microsoft\WinGet\Packages\Gyan.FFmpeg*\ffmpeg-*\bin") + "\\" + ten + ".exe",
                   r"C:\ProgramData\chocolatey\bin\%s.exe" % ten, r"C:\ffmpeg\bin\%s.exe" % ten):
             h = glob.glob(g)
             if h:

@@ -7,7 +7,7 @@ Dùng chung đường cong mượt, chủ đề màu (assets/thiet_ke/chu_de.jso
 với máy Python motion.py, nên video web và video canh.json cùng một phong cách.
 
   python web_mau.py ds                                   # liệt kê mẫu, dữ liệu mỗi mẫu nhận
-  python web_mau.py tao chu_dong --du-lieu dl.json --ra thu_muc/trang.html [--chu-de neon-dem]
+  python web_mau.py tao chu_dong --du-lieu dl.json --ra thu_muc/trang.html [--chu-de neon-dem | chu_de_rieng.json]
   python web_mau.py xem thu_muc/trang.html [--giay 6] [--rong 1080 --cao 1920]   # ảnh xem nhanh 6 khung (dựng nháp)
   python may_dung.py dung thu_muc/trang.html --ra video.mp4 --giay 6 --rong 1080 --cao 1920 --chat-luong chuan
 
@@ -60,12 +60,15 @@ def _json_trong_html(o):
     return json.dumps(o, ensure_ascii=False).replace("</", "<\\/").replace("<!--", "<\\!--")
 
 
-def doc_chu_de(ten):
-    with open(CHU_DE, encoding="utf-8") as f:
-        ds = json.load(f)["chu_de"]
-    if ten not in ds:
-        raise SystemExit("Không có chủ đề '%s'. Có: %s" % (ten, ", ".join(ds)))
-    return ds[ten]
+def doc_chu_de(ten, goc="."):
+    """Tên chủ đề có sẵn, hoặc file .json chủ đề riêng (từ hk-thiet-ke bang-mau), như canh.json."""
+    try:
+        cd = C.chu_de(ten, goc)
+    except (ValueError, OSError) as e:
+        raise SystemExit("Chủ đề: %s" % e)
+    if not cd:
+        raise SystemExit("Không đọc được chủ đề '%s'." % ten)
+    return cd
 
 
 def lam_font(cd, tn_dir):
@@ -129,7 +132,13 @@ def lenh_tao(a):
     thu_muc = os.path.dirname(ra)
     tn = os.path.join(thu_muc, "hk_tai_nguyen")
     os.makedirs(tn, exist_ok=True)
-    cd = doc_chu_de(a.chu_de)
+    ten_cd = a.chu_de
+    if str(ten_cd).lower().endswith(".json") and not os.path.isabs(ten_cd) and not os.path.isfile(ten_cd):
+        ten_cd = os.path.join(goc, ten_cd)  # file chủ đề nằm cạnh file dữ liệu
+    cd = doc_chu_de(ten_cd, os.getcwd())
+    if not a.khong_brand:
+        p_brand, brand = C.brand_cho(ra, a.du_lieu)
+        cd, _ = C.chu_de_theo_brand(cd, brand, p_brand)
     fonts = lam_font(cd, tn)
     for f in ("hk_web.js", "hk_web.css"):
         shutil.copyfile(os.path.join(MAU_DIR, f), os.path.join(tn, f))
@@ -211,7 +220,8 @@ def main(argv=None):
     t.add_argument("mau")
     t.add_argument("--du-lieu")
     t.add_argument("--ra", required=True)
-    t.add_argument("--chu-de", default="toi-hien-dai")
+    t.add_argument("--chu-de", default="toi-hien-dai", help="tên chủ đề có sẵn hoặc file .json (hk-thiet-ke bang-mau)")
+    t.add_argument("--khong-brand", action="store_true", help="bỏ qua brand.json của dự án")
     x = sub.add_parser("xem")
     x.add_argument("trang")
     x.add_argument("--giay", type=float, default=6)
